@@ -126,6 +126,7 @@
 </div>
 <div id="scores-message" class="notice">Puanlama için bir scouting oturumu seç.</div>
 <div id="score-summary" class="score-summary"></div>
+<div class="field" style="margin:10px 0"><label for="bulk-reason">Toplu gerekçe: N/E veya N/A seçili ve gerekçesi boş kriterler için</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="bulk-reason" maxlength="300" style="flex:1;min-width:220px" placeholder="Örn. Bu maçta bu kriteri değerlendirecek yeterli fırsat veya görüntü olmadı."><button class="btn secondary" type="button" id="bulk-fill">Boş gerekçeleri doldur</button></div><small class="muted">Puanlı kriterlere dokunmaz. Doldurduktan sonra "Puanları kaydet"e basmayı unutma.</small></div>
 <div id="scores-content"><div class="notice">Kriterler burada görüntülenecek.</div></div>
 <div class="actions"><button class="btn" type="button" id="save-criterion-scores" disabled>Puanları kaydet</button></div>
 <p class="muted" style="font-size:12px">Ağırlıklı ortalama yalnızca 1–10 ile puanlanan kriterlerden hesaplanır. N/E ve N/A sayısal puan değildir; N/A kapsam ağırlığından çıkarılır. Kayıtlar bu oturumun rubrik sürümüne bağlıdır.</p>
@@ -311,6 +312,19 @@ const loginPanel=$('login-panel'),dashboard=$('dashboard');
 let currentUser=null,currentRole=null,pendingSupersedes=null,records=[],clubs=[],competitions=[],seasons=[],reports=[],matches=[],playerMatches=[],rubrics=[],scoutingSessions=[],videoSources=[],videos=[],sessionVideos=[],videoAccessChecks=[],videoRightsAssessments=[],rubricCategories=[],rubricCriteria=[],observations=[],criterionScores=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(el,text,type=''){el.textContent=text;el.className='notice '+type}
+// BULK-RATIONALE-START
+function bulkRationaleUpdates(rows,reason){
+ const text=String(reason||'').trim();
+ if(!text)return {error:'Önce ortak gerekçe metnini yaz.',updates:[]};
+ const updates=[];
+ for(const r of rows||[]){
+  const unscored=r.value==='not_observed'||r.value==='not_applicable';
+  const blank=!String(r.rationale||'').trim();
+  if(unscored&&blank)updates.push({id:r.id,rationale:text});
+ }
+ return {error:null,updates};
+}
+// BULK-RATIONALE-END
 // LOGIN-UI-START
 const ROLE_LABELS={admin:'Yönetici',editor:'Editör'};
 function roleLabel(role){return ROLE_LABELS[role]||'Bilinmeyen rol'}
@@ -1082,6 +1096,15 @@ async function saveCriterionScores(){
  message($('scores-message'),criteria.length+' kriterin puanlama durumu ve gerekçeleri kaydedildi.','ok');
 }
 
+$('bulk-fill').addEventListener('click',()=>{
+ const session=selectedScoringSession();
+ if(!session||['completed','locked'].includes(session.status)){message($('scores-message'),'Toplu gerekçe için düzenlenebilir bir oturum seç.','error');return}
+ const rows=[...document.querySelectorAll('[data-criterion-score]')].map(sel=>{const id=sel.dataset.criterionScore;return {id,value:sel.value,rationale:($('criterion-rationale-'+id)||{}).value}});
+ const result=bulkRationaleUpdates(rows,$('bulk-reason').value);
+ if(result.error){message($('scores-message'),result.error,'error');return}
+ for(const u of result.updates){const ta=$('criterion-rationale-'+u.id);if(ta)ta.value=u.rationale}
+ message($('scores-message'),result.updates.length+' kriterin boş gerekçesi dolduruldu. Kaydetmek için "Puanları kaydet"e bas.',result.updates.length?'ok':'');
+});
 function resetForm(){ $('player-form').reset();$('player-id').value='';$('form-title').textContent='Yeni oyuncu profili';$('save-player').textContent='Taslak olarak kaydet';$('cancel-edit').classList.add('hidden');}
 function editPlayer(id){
  const p=records.find(x=>String(x.id)===String(id));if(!p)return;
