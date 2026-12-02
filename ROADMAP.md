@@ -1121,3 +1121,7 @@ Account: an editor test account created by the owner in Supabase Auth; role gran
 ## 42. Login message and role display (28 November 2026)
 
 From the browser test findings (§41): the login error is now Turkish ("E-posta veya şifre hatalı..."; also unconfirmed e-mail, rate limit and network cases), and the panel shows the real role ("Oturum: <e-posta> · Rol: Editör/Yönetici") instead of the fixed "Yönetici erişimi doğrulandı" text that editors also saw. Helpers are in the `LOGIN-UI` block of `admin.html`, covered by `tests/admin_login_ui.test.mjs` (4 tests; 25 Node tests in total pass). Not yet checked by eye in a browser.
+
+## 43. Shared rationale for unscored criteria (2 December 2026)
+
+Browser test finding 3 (a scout must write a rationale on all 37 criteria rows): the scoring panel now has a "Toplu gerekçe" field and an "Boş gerekçeleri doldur" button. It copies one shared reason into every criterion that is set to N/E or N/A and has an empty rationale; scored criteria and rationales already written are never touched, nothing is saved until the scout presses "Puanları kaydet", and completed or locked sessions are refused. The database rules are unchanged (every row still needs a rationale before completion). Logic is `bulkRationaleUpdates` (`BULK-RATIONALE` block), covered by `tests/admin_bulk_rationale.test.mjs` (4 tests; 29 Node tests pass). Not checked by eye in a browser.
