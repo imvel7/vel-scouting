@@ -263,3 +263,13 @@ create table public.videos (
   created_at timestamp with time zone default now() not null,
   video_source_id uuid
 );
+
+create table public.player_erasure_log (
+  id uuid default gen_random_uuid() not null,
+  erased_at timestamp with time zone default now() not null,
+  erased_by uuid,
+  reports_deleted integer not null,
+  sessions_deleted integer not null,
+  observations_deleted integer not null,
+  player_matches_deleted integer not null
+);

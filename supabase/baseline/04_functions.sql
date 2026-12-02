@@ -35,11 +35,11 @@ AS $function$
   );
 $function$;
 
-CREATE OR REPLACE FUNCTION private.guard_report_sessions_history()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO ''
-AS $function$
+create or replace function private.guard_report_sessions_history()
+ returns trigger
+ language plpgsql
+ set search_path to ''
+as $function$
 declare
   v_report_id uuid;
   v_status text;
@@ -49,7 +49,7 @@ begin
   end if;
   v_report_id := case when tg_op = 'INSERT' then new.report_id else old.report_id end;
   select r.report_status into v_status from public.scout_reports r where r.id = v_report_id;
-  if v_status is not null and v_status <> 'draft' then
+  if v_status is not null and v_status <> 'draft' and not (tg_op = 'DELETE' and private.erasure_active()) then
     raise exception 'Sessions supporting a report that left draft cannot be added or removed.'
       using errcode = '55000';
   end if;
@@ -57,11 +57,11 @@ begin
 end;
 $function$;
 
-CREATE OR REPLACE FUNCTION private.guard_report_versions_history()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO ''
-AS $function$
+create or replace function private.guard_report_versions_history()
+ returns trigger
+ language plpgsql
+ set search_path to ''
+as $function$
 declare
   v_status text;
 begin
@@ -70,7 +70,7 @@ begin
       using errcode = '55000';
   end if;
   select r.report_status into v_status from public.scout_reports r where r.id = old.report_id;
-  if v_status is not null and v_status <> 'draft' then
+  if v_status is not null and v_status <> 'draft' and not private.erasure_active() then
     raise exception 'Versions of a report that left draft cannot be deleted.'
       using errcode = '55000';
   end if;
@@ -78,17 +78,17 @@ begin
 end;
 $function$;
 
-CREATE OR REPLACE FUNCTION private.guard_scout_report_history()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO ''
-AS $function$
+create or replace function private.guard_scout_report_history()
+ returns trigger
+ language plpgsql
+ set search_path to ''
+as $function$
 declare
   v_player_exists boolean;
 begin
   if tg_op = 'DELETE' then
     select exists (select 1 from public.players p where p.id = old.player_id) into v_player_exists;
-    if old.report_status <> 'draft' and v_player_exists then
+    if old.report_status <> 'draft' and v_player_exists and not private.erasure_active() then
       raise exception 'Only draft reports can be deleted. Archive a published report instead.'
         using errcode = '55000';
     end if;
@@ -163,17 +163,17 @@ begin
 end;
 $function$;
 
-CREATE OR REPLACE FUNCTION private.guard_scouting_session_changes()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO ''
-AS $function$
+create or replace function private.guard_scouting_session_changes()
+ returns trigger
+ language plpgsql
+ set search_path to ''
+as $function$
 DECLARE
   v_old jsonb;
   v_new jsonb;
 BEGIN
   IF TG_OP = 'DELETE' THEN
-    IF OLD.status IN ('completed', 'locked') THEN
+    IF OLD.status IN ('completed', 'locked') AND NOT private.erasure_active() THEN
       RAISE EXCEPTION 'Scouting session % is % and read-only; DELETE is not allowed.', OLD.id, OLD.status
         USING ERRCODE = 'integrity_constraint_violation';
     END IF;
@@ -209,11 +209,11 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION private.guard_scouting_session_children()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO ''
-AS $function$
+create or replace function private.guard_scouting_session_children()
+ returns trigger
+ language plpgsql
+ set search_path to ''
+as $function$
 DECLARE
   v_ids uuid[];
   v_id uuid;
@@ -230,7 +230,7 @@ BEGIN
   FOREACH v_id IN ARRAY v_ids LOOP
     CONTINUE WHEN v_id IS NULL;
     SELECT s.status INTO v_status FROM public.scouting_sessions s WHERE s.id = v_id FOR SHARE;
-    IF v_status IN ('completed', 'locked') THEN
+    IF v_status IN ('completed', 'locked') AND NOT (TG_OP = 'DELETE' AND private.erasure_active()) THEN
       RAISE EXCEPTION 'Scouting session % is % and read-only; % on % is not allowed. Reopen the session to in_review first.', v_id, v_status, TG_OP, TG_TABLE_NAME
         USING ERRCODE = 'integrity_constraint_violation';
     END IF;
@@ -347,6 +347,18 @@ begin
   return new;
 end;
 $function$;
+
+create or replace function private.erasure_active()
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select current_user not in ('authenticated','anon')
+     and coalesce(current_setting('vel.erasure', true), '') = 'on'
+$$;
+revoke all on function private.erasure_active() from public, anon;
+grant execute on function private.erasure_active() to authenticated;
 
 revoke all on function
   private.guard_report_sessions_history(), private.guard_report_versions_history(),

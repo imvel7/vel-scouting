@@ -63,3 +63,7 @@ grant select (id, full_name, nationality, current_club_id, main_position, second
 grant select (id, player_id, report_date, methodology_version, evidence_grade, general_rating, main_role, alternative_roles, strengths, development_areas, final_verdict, report_status, created_at, updated_at) on public.scout_reports to anon;
 
 grant usage on schema private to authenticated;
+
+alter table public.player_erasure_log enable row level security;
+create policy vel_admin_read_erasure_log on public.player_erasure_log as permissive for select to authenticated using ((select private.is_vel_admin()));
+grant select on public.player_erasure_log to authenticated;

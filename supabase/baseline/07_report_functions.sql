@@ -257,3 +257,61 @@ revoke all on function public.create_scout_report_bundle(uuid, date, text, text,
 grant execute on function public.create_scout_report_bundle(uuid, date, text, text, text[], text, text, text, text, boolean, uuid[], jsonb) to authenticated;
 revoke all on function public.create_multi_match_scout_report_bundle(uuid, uuid, date, text, text, text[], text, text, text, text, boolean, uuid[], jsonb) from public, anon;
 grant execute on function public.create_multi_match_scout_report_bundle(uuid, uuid, date, text, text, text[], text, text, text, text, boolean, uuid[], jsonb) to authenticated;
+
+create or replace function public.erase_player(p_player_id uuid, p_confirm_name text)
+ returns jsonb
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+declare
+  v_name text;
+  v_reports integer;
+  v_sessions integer;
+  v_obs integer;
+  v_pm integer;
+begin
+  if auth.uid() is null or not private.is_vel_admin() then
+    raise exception 'Only an admin can erase a player.' using errcode = '42501';
+  end if;
+  select full_name into v_name from public.players where id = p_player_id;
+  if v_name is null then
+    raise exception 'Player not found.' using errcode = '22023';
+  end if;
+  if p_confirm_name is distinct from v_name then
+    raise exception 'The confirmation name does not match the player name.' using errcode = '22023';
+  end if;
+
+  select count(*) into v_reports from public.scout_reports where player_id = p_player_id;
+  select count(*) into v_sessions from public.scouting_sessions where player_id = p_player_id;
+  select count(*) into v_pm from public.player_matches where player_id = p_player_id;
+  select count(*) into v_obs from public.observations o
+    where o.player_match_id in (select id from public.player_matches where player_id = p_player_id)
+       or o.session_id in (select id from public.scouting_sessions where player_id = p_player_id);
+
+  perform set_config('vel.erasure', 'on', true);
+
+  delete from public.report_versions where report_id in (select id from public.scout_reports where player_id = p_player_id);
+  delete from public.scout_report_sessions where player_id = p_player_id;
+  delete from public.scout_reports where player_id = p_player_id;
+  delete from public.observations o
+    where o.player_match_id in (select id from public.player_matches where player_id = p_player_id)
+       or o.session_id in (select id from public.scouting_sessions where player_id = p_player_id);
+  delete from public.criterion_scores where session_id in (select id from public.scouting_sessions where player_id = p_player_id);
+  delete from public.scouting_session_videos where session_id in (select id from public.scouting_sessions where player_id = p_player_id);
+  delete from public.scouting_sessions where player_id = p_player_id;
+  delete from public.player_matches where player_id = p_player_id;
+  delete from public.players where id = p_player_id;
+
+  perform set_config('vel.erasure', 'off', true);
+
+  insert into public.player_erasure_log(erased_by, reports_deleted, sessions_deleted, observations_deleted, player_matches_deleted)
+    values (auth.uid(), v_reports, v_sessions, v_obs, v_pm);
+
+  return jsonb_build_object('reports_deleted', v_reports, 'sessions_deleted', v_sessions,
+                            'observations_deleted', v_obs, 'player_matches_deleted', v_pm);
+end;
+$function$;
+
+revoke all on function public.erase_player(uuid, text) from public, anon;
+grant execute on function public.erase_player(uuid, text) to authenticated;
