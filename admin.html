@@ -312,6 +312,14 @@ const loginPanel=$('login-panel'),dashboard=$('dashboard');
 let currentUser=null,currentRole=null,pendingSupersedes=null,records=[],clubs=[],competitions=[],seasons=[],reports=[],matches=[],playerMatches=[],rubrics=[],scoutingSessions=[],videoSources=[],videos=[],sessionVideos=[],videoAccessChecks=[],videoRightsAssessments=[],rubricCategories=[],rubricCriteria=[],observations=[],criterionScores=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(el,text,type=''){el.textContent=text;el.className='notice '+type}
+// ERASE-PLAYER-START
+function canErasePlayer(role){return role==='admin'}
+function erasureConfirmationOk(name,typed){return typeof name==='string'&&name.length>0&&typed===name}
+function erasureResultText(result){
+ const r=result||{};
+ return 'Oyuncu kalıcı olarak silindi: '+(r.reports_deleted??0)+' rapor, '+(r.sessions_deleted??0)+' oturum, '+(r.observations_deleted??0)+' gözlem, '+(r.player_matches_deleted??0)+' maç bağlantısı.';
+}
+// ERASE-PLAYER-END
 // BULK-RATIONALE-START
 function bulkRationaleUpdates(rows,reason){
  const text=String(reason||'').trim();
@@ -422,8 +430,21 @@ async function loadPlayers(){
  records=data||[];renderPlayers();populateReportPlayers();populateRosterPlayers();message($('players-message'),records.length+' oyuncu kaydı bulundu.','ok');
 }
 function renderPlayers(){
- $('players-body').innerHTML=records.map(p=>'<tr><td>'+esc(p.full_name)+'</td><td>'+esc(p.clubs?.name||'—')+'</td><td>'+esc(p.nationality||'—')+'</td><td>'+esc(p.main_position||'—')+'</td><td class="status">'+esc(p.profile_status||'—')+'</td><td><div class="rowactions"><button class="btn secondary edit" data-id="'+esc(p.id)+'" type="button">Düzenle</button></div></td></tr>').join('')||'<tr><td colspan="6" class="muted">Henüz oyuncu kaydı yok.</td></tr>';
+ $('players-body').innerHTML=records.map(p=>'<tr><td>'+esc(p.full_name)+'</td><td>'+esc(p.clubs?.name||'—')+'</td><td>'+esc(p.nationality||'—')+'</td><td>'+esc(p.main_position||'—')+'</td><td class="status">'+esc(p.profile_status||'—')+'</td><td><div class="rowactions"><button class="btn secondary edit" data-id="'+esc(p.id)+'" type="button">Düzenle</button>'+(canErasePlayer(currentRole)?'<button class="btn secondary erase" data-id="'+esc(p.id)+'" type="button">Kalıcı sil</button>':'')+'</div></td></tr>').join('')||'<tr><td colspan="6" class="muted">Henüz oyuncu kaydı yok.</td></tr>';
  document.querySelectorAll('.edit').forEach(b=>b.addEventListener('click',()=>editPlayer(b.dataset.id)));
+ document.querySelectorAll('.erase').forEach(b=>b.addEventListener('click',()=>erasePlayer(b.dataset.id)));
+}
+async function erasePlayer(id){
+ if(!canErasePlayer(currentRole)){message($('players-message'),'Oyuncu silme yalnızca yönetici içindir.','error');return}
+ const p=records.find(x=>String(x.id)===String(id));if(!p)return;
+ const typed=window.prompt('"'+p.full_name+'" oyuncusu; raporları, sürümleri, oturumları, puanları, gözlemleri ve maç bağlantılarıyla birlikte KALICI olarak silinecek. Bu işlem geri alınamaz.\n\nOnaylamak için oyuncunun adını aynen yaz:');
+ if(typed===null)return;
+ if(!erasureConfirmationOk(p.full_name,typed)){message($('players-message'),'Yazılan ad oyuncunun adıyla aynı değil; silme iptal edildi.','error');return}
+ message($('players-message'),'Oyuncu siliniyor...');
+ const {data,error}=await supabase.rpc('erase_player',{p_player_id:p.id,p_confirm_name:typed});
+ if(error){message($('players-message'),'Silme başarısız: '+error.message,'error');return}
+ await loadPlayers();await loadReports(true);await loadPlayerMatches();await loadSessions();
+ message($('players-message'),erasureResultText(data),'ok');
 }
 
 function populateReportPlayers(){

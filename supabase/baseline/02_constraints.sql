@@ -129,3 +129,5 @@ alter table public.video_rights_assessments add constraint video_rights_assessme
 alter table public.video_rights_assessments add constraint video_rights_assessments_video_id_fkey FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE RESTRICT;
 alter table public.videos add constraint videos_match_id_fkey FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE;
 alter table public.videos add constraint videos_video_source_id_fkey FOREIGN KEY (video_source_id) REFERENCES video_sources(id) ON DELETE RESTRICT;
+alter table public.player_erasure_log add constraint player_erasure_log_pkey PRIMARY KEY (id);
+alter table public.player_erasure_log add constraint player_erasure_log_erased_by_fkey FOREIGN KEY (erased_by) REFERENCES auth.users(id) ON DELETE SET NULL;

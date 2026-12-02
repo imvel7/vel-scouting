@@ -9,11 +9,8 @@ Supabase personel hesabıyla çalıştığını kanıtlamak. Veritabanı kuralla
 3. Test verisi **yalnızca uydurma** olacak: oyuncu adı `ZZ-TEST Oyuncu`, gerçek çocuk/genç oyuncu verisi, gerçek doğum tarihi veya gerçek video bağlantısı kullanılmaz. Video kaydı gerekiyorsa `https://example.invalid/test` gibi sahte bağlantı.
 4. Tarayıcıda `admin.html` aç (GitHub Pages adresi). Konsolu (F12) açık tut; kırmızı hata görürsen ekran görüntüsü al.
 
-## Önemli uyarı: yayınlanmış rapor kalıcıdır
-Canlı veritabanında doğruladım: yayınlanmış bir rapor (ve ona bağlı oturum, maç ve oyuncu) hiçbir yolla silinemiyor, bakım bağlantısıyla bile
-(rapor silinemez → oturum silinemez → oyuncu silinemez). Bu, oyuncu silme prosedürü eksikliğinin sonucudur. Bu yüzden:
-- Bölüm A–D (taslak ve inceleme aşamaları) güvenle tekrarlanabilir; bunlar silinebilir.
-- Bölüm E (yayın ve arşiv) **yalnızca bir kez** ve yalnızca `ZZ-TEST` oyuncusuyla yapılır; ardından oyuncu profili `archived` yapılır. Kalıntı herkese açık değildir.
+## Not: test verisinin temizlenmesi
+2 Aralık 2026'dan beri yönetici, panelden "Kalıcı sil" ile test oyuncusunu raporları ve oturumlarıyla birlikte silebilir (yayınlanmış rapor dahil). Test sonunda `ZZ-TEST Oyuncu` silinmelidir. Önce yayın testi (Bölüm E) yapılabilir.
 
 ## A. Giriş ve yetki
 | # | Adım | Beklenen |
