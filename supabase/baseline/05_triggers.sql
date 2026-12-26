@@ -3,6 +3,7 @@ CREATE TRIGGER criterion_scores_guard_session_lock BEFORE INSERT OR DELETE OR UP
 CREATE TRIGGER criterion_scores_set_updated_at BEFORE UPDATE ON public.criterion_scores FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 CREATE TRIGGER matches_updated_at BEFORE UPDATE ON public.matches FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 CREATE TRIGGER observations_guard_session_lock BEFORE INSERT OR DELETE OR UPDATE ON public.observations FOR EACH ROW EXECUTE FUNCTION private.guard_scouting_session_children();
+CREATE TRIGGER players_guard_profile_status BEFORE INSERT OR UPDATE OF profile_status ON public.players FOR EACH ROW EXECUTE FUNCTION private.guard_player_profile_status();
 CREATE TRIGGER players_updated_at BEFORE UPDATE ON public.players FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 CREATE TRIGGER report_versions_guard_history BEFORE DELETE OR UPDATE ON public.report_versions FOR EACH ROW EXECUTE FUNCTION private.guard_report_versions_history();
 CREATE TRIGGER rubric_versions_set_updated_at BEFORE UPDATE ON public.rubric_versions FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();

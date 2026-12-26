@@ -35,6 +35,36 @@ AS $function$
   );
 $function$;
 
+create or replace function private.guard_player_profile_status()
+ returns trigger
+ language plpgsql
+ set search_path to ''
+as $function$
+begin
+  if current_user not in ('authenticated','anon') then
+    return new; -- maintenance connections (migrations, SQL editor) are not restricted
+  end if;
+  if tg_op = 'INSERT' then
+    if new.profile_status is distinct from 'draft' then
+      raise exception 'New player profiles must start as drafts.' using errcode = '55000';
+    end if;
+    return new;
+  end if;
+  if new.profile_status is distinct from old.profile_status then
+    if not ( (old.profile_status = 'draft'     and new.profile_status = 'published')
+          or (old.profile_status = 'published' and new.profile_status = 'archived')
+          or (old.profile_status = 'archived'  and new.profile_status = 'draft') ) then
+      raise exception 'Player profile status change % -> % is not allowed.', old.profile_status, new.profile_status
+        using errcode = '55000';
+    end if;
+    if not private.is_vel_admin() then
+      raise exception 'Only an admin can change the publication status of a player profile.' using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$function$;
+
 create or replace function private.guard_report_sessions_history()
  returns trigger
  language plpgsql
@@ -361,7 +391,7 @@ revoke all on function private.erasure_active() from public, anon;
 grant execute on function private.erasure_active() to authenticated;
 
 revoke all on function
-  private.guard_report_sessions_history(), private.guard_report_versions_history(),
+  private.guard_player_profile_status(), private.guard_report_sessions_history(), private.guard_report_versions_history(),
   private.guard_scout_report_history(), private.guard_scout_report_insert(),
   private.guard_scouting_session_changes(), private.guard_scouting_session_children(),
   private.seed_default_video_rights_assessments(), private.validate_scouting_session_completion()
