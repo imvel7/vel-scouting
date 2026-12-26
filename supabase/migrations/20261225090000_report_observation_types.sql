@@ -1,0 +1,240 @@
+-- Observation information types in report snapshots and history.
+--  * create_scout_report_bundle (and so create_multi_match_scout_report_bundle, which delegates to it) now builds the snapshot's
+--    "observations" array and a new "observation_type_counts" object from the observations table itself, instead of trusting the
+--    client-supplied snapshot. Every record keeps information_type (observed / statistical / analytical_inference) and its source note
+--    (situation). The scoring, evidence grade and general rating code is untouched.
+--  * report_versions stays append-only: versions written before this migration keep their snapshot as it was (no type data); they are
+--    NOT back-filled, and readers treat a missing "observation_type_counts" as "not recorded".
+--  * public.public_report_basis() additionally returns the per-type record counts of the report's latest version (null when not recorded).
+--    Only counts are exposed - no observation text, source notes or staff notes.
+--
+-- Rollback: re-apply the previous bodies (create_scout_report_bundle from 20261125203057 / baseline before this change,
+--   public_report_basis from 20261224090000_public_report_basis_rubric_status.sql after DROP FUNCTION IF EXISTS public.public_report_basis();).
+
+CREATE OR REPLACE FUNCTION public.create_scout_report_bundle(p_player_id uuid, p_report_date date, p_methodology_version text, p_main_role text, p_alternative_roles text[], p_main_role_evidence text, p_strengths text, p_development_areas text, p_final_verdict text, p_full_match_review_confirmed boolean, p_session_ids uuid[], p_snapshot jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+  v_user_id uuid;
+  v_report_id uuid;
+  v_rubric_version_id uuid;
+  v_session_count integer;
+  v_valid_session_count integer;
+  v_match_count integer;
+  v_score_count integer;
+  v_full_match_count integer := 0;
+  v_has_clip_sources boolean := false;
+  v_evidence_grade text;
+  v_general_rating numeric(4,2);
+  v_category_metrics jsonb;
+  v_category_count integer := 0;
+  v_all_areas_eligible boolean := false;
+  v_snapshot jsonb;
+  v_observations jsonb;
+  v_observation_counts jsonb;
+begin
+  v_user_id := auth.uid();
+  if v_user_id is null then raise exception 'Authentication is required to create a scout report.'; end if;
+  if not private.is_vel_staff() then raise exception 'Only Vel Scouting staff can create scout reports.'; end if;
+  if p_player_id is null or p_report_date is null then raise exception 'Player and report date are required.'; end if;
+  if nullif(btrim(coalesce(p_methodology_version, '')), '') is null then raise exception 'Methodology version is required.'; end if;
+  if p_session_ids is null or cardinality(p_session_ids) < 1 then raise exception 'At least one scouting session must support the report.'; end if;
+
+  select count(*), count(distinct s.id), count(distinct s.rubric_version_id), min(s.rubric_version_id::text)::uuid
+    into v_session_count, v_valid_session_count, v_match_count, v_rubric_version_id
+  from unnest(p_session_ids) as chosen(session_id)
+  left join public.scouting_sessions s on s.id = chosen.session_id and s.player_id = p_player_id;
+
+  if v_valid_session_count <> cardinality(p_session_ids) then raise exception 'Every selected session must belong to the report player.'; end if;
+  if v_session_count <> v_valid_session_count then raise exception 'Duplicate or invalid scouting session identifiers were supplied.'; end if;
+  if v_match_count <> 1 then raise exception 'All selected sessions must use the same rubric version.'; end if;
+
+  select count(distinct s.match_id) into v_match_count
+  from public.scouting_sessions s where s.id = any(p_session_ids) and s.player_id = p_player_id;
+  if v_match_count < 1 then raise exception 'Selected sessions do not contain a valid match sample.'; end if;
+
+  if (nullif(btrim(coalesce(p_main_role, '')), '') is not null or coalesce(cardinality(p_alternative_roles), 0) > 0)
+     and (v_match_count < 3 or char_length(btrim(coalesce(p_main_role_evidence, ''))) < 50) then
+    raise exception 'Role conclusions require at least three separate matches and a role-evidence note of at least 50 characters.';
+  end if;
+
+  select count(*) into v_score_count
+  from public.criterion_scores cs
+  where cs.session_id = any(p_session_ids) and cs.rubric_version_id = v_rubric_version_id;
+  if v_score_count = 0 then raise exception 'At least one saved criterion score is required to create a consolidated report.'; end if;
+
+  select
+    count(distinct v.match_id) filter (where v.video_type = 'full_match'),
+    coalesce(bool_or(v.video_type in ('highlights','extended_highlights','other')), false)
+  into v_full_match_count, v_has_clip_sources
+  from public.scouting_session_videos sv
+  join public.videos v on v.id = sv.video_id and v.match_id = sv.match_id
+  where sv.session_id = any(p_session_ids);
+
+  if coalesce(p_full_match_review_confirmed, false) and v_full_match_count >= 6 then
+    v_evidence_grade := 'A';
+  elsif coalesce(p_full_match_review_confirmed, false) and v_full_match_count >= 3 then
+    v_evidence_grade := 'B';
+  elsif (coalesce(p_full_match_review_confirmed, false) and v_full_match_count >= 1) or v_has_clip_sources then
+    v_evidence_grade := 'C';
+  else
+    v_evidence_grade := null;
+  end if;
+
+  with selected_sessions as (
+    select s.id, s.match_id
+    from public.scouting_sessions s
+    where s.id = any(p_session_ids) and s.player_id = p_player_id and s.rubric_version_id = v_rubric_version_id
+  ),
+  match_ids as (select distinct match_id from selected_sessions),
+  match_criterion_raw as (
+    select
+      m.match_id,c.id as criterion_id,c.rubric_category_id,c.weight_percent,
+      count(ss.id) as session_count,count(cs.id) as score_row_count,
+      count(cs.id) filter (where cs.applicability = 'scored') as scored_row_count,
+      count(cs.id) filter (where cs.applicability = 'not_applicable'
+        and nullif(btrim(coalesce(cs.rationale, '')), '') is not null) as reasoned_na_row_count,
+      avg(cs.score) filter (where cs.applicability = 'scored') as match_score
+    from match_ids m
+    cross join public.rubric_criteria c
+    join selected_sessions ss on ss.match_id = m.match_id
+    left join public.criterion_scores cs
+      on cs.session_id = ss.id and cs.criterion_id = c.id and cs.rubric_version_id = v_rubric_version_id
+    where c.rubric_version_id = v_rubric_version_id
+    group by m.match_id,c.id,c.rubric_category_id,c.weight_percent
+  ),
+  match_criterion as (
+    select *,
+      case when scored_row_count > 0 then 'scored'
+           when score_row_count = session_count and reasoned_na_row_count = session_count then 'not_applicable'
+           else 'not_observed' end as match_state
+    from match_criterion_raw
+  ),
+  category_rollup as (
+    select
+      cat.id as category_id,cat.category_name,cat.category_weight_percent,
+      coalesce(sum(mc.weight_percent) filter (where mc.match_state <> 'not_applicable'),0) as applicable_weight,
+      coalesce(sum(mc.weight_percent) filter (where mc.match_state = 'scored'),0) as scored_weight,
+      coalesce(sum(mc.match_score * mc.weight_percent) filter (where mc.match_state = 'scored'),0) as weighted_score_total
+    from public.rubric_categories cat
+    left join match_criterion mc on mc.rubric_category_id = cat.id
+    where cat.rubric_version_id = v_rubric_version_id
+    group by cat.id,cat.category_name,cat.category_weight_percent,cat.sort_order
+  ),
+  metrics as (
+    select category_id,category_name,category_weight_percent,applicable_weight,scored_weight,
+      case when scored_weight > 0 then weighted_score_total / scored_weight else null end as area_score,
+      case when applicable_weight > 0 then scored_weight::numeric / applicable_weight * 100 else 0 end as coverage_pct
+    from category_rollup
+  )
+  select
+    coalesce(jsonb_agg(jsonb_build_object(
+      'category_id',category_id,'category_name',category_name,
+      'category_weight_percent',category_weight_percent,
+      'applicable_weight_units',applicable_weight,'scored_weight_units',scored_weight,
+      'coverage_percent',round(coverage_pct,2),
+      'area_score',case when area_score is null then null else round(area_score,2) end,
+      'eligible',area_score is not null and coverage_pct >= 80
+    ) order by category_name),'[]'::jsonb),
+    count(*),
+    coalesce(bool_and(area_score is not null and coverage_pct >= 80),false),
+    case when count(*) > 0 and bool_and(area_score is not null and coverage_pct >= 80)
+      then round(sum(area_score * category_weight_percent) / nullif(sum(category_weight_percent),0),2)
+      else null end
+  into v_category_metrics,v_category_count,v_all_areas_eligible,v_general_rating
+  from metrics;
+
+  if v_category_count = 0 then raise exception 'No scoring categories exist for the selected rubric version.'; end if;
+  if coalesce(v_evidence_grade,'') not in ('A','B') or not v_all_areas_eligible then v_general_rating := null; end if;
+
+  -- Observation records are taken from the database, never from the client-supplied snapshot, so the information type
+  -- (observed / statistical / analytical_inference) and the source note (situation) of every record are preserved in this version.
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id',o.id,'session_id',o.session_id,'session_video_id',o.session_video_id,'criterion_id',o.criterion_id,
+           'video_offset_seconds',o.video_offset_seconds,'match_clock_seconds',o.match_clock_seconds,
+           'category',o.category,'criterion',o.criterion,'situation',o.situation,'observation',o.observation,
+           'evaluation',o.evaluation,'evidence_level',o.evidence_level,'information_type',o.information_type,
+           'created_at',o.created_at) order by o.match_clock_seconds nulls last, o.created_at, o.id),'[]'::jsonb),
+         jsonb_build_object(
+           'observed',count(*) filter (where o.information_type = 'observed'),
+           'statistical',count(*) filter (where o.information_type = 'statistical'),
+           'analytical_inference',count(*) filter (where o.information_type = 'analytical_inference'))
+    into v_observations, v_observation_counts
+  from public.observations o
+  where o.session_id = any(p_session_ids);
+
+  v_snapshot := coalesce(p_snapshot,'{}'::jsonb) || jsonb_build_object(
+    'player_id',p_player_id,'report_date',p_report_date,'methodology_version',p_methodology_version,
+    'rubric_version_id',v_rubric_version_id,'evidence_grade',v_evidence_grade,
+    'full_match_count',v_full_match_count,'full_match_review_confirmed',coalesce(p_full_match_review_confirmed,false),
+    'general_rating',v_general_rating,'general_rating_eligible',v_general_rating is not null,
+    'category_metrics',v_category_metrics,'session_ids',to_jsonb(p_session_ids),
+    'main_role_evidence',p_main_role_evidence,'report_status','draft','created_by',v_user_id,
+    'observations',v_observations,'observation_type_counts',v_observation_counts
+  );
+
+  perform set_config('vel.report_rpc', 'on', true);
+  insert into public.scout_reports (
+    player_id,report_date,methodology_version,evidence_grade,general_rating,main_role,
+    alternative_roles,strengths,development_areas,final_verdict,report_status,created_by
+  ) values (
+    p_player_id,p_report_date,p_methodology_version,v_evidence_grade,v_general_rating,
+    nullif(btrim(coalesce(p_main_role,'')),''),
+    coalesce(p_alternative_roles,'{}'::text[]),
+    nullif(btrim(coalesce(p_strengths,'')),''),
+    nullif(btrim(coalesce(p_development_areas,'')),''),
+    nullif(btrim(coalesce(p_final_verdict,'')),''),
+    'draft',v_user_id
+  ) returning id into v_report_id;
+  perform set_config('vel.report_rpc', 'off', true);
+
+  insert into public.scout_report_sessions(report_id,session_id,player_id,contribution_note)
+  select v_report_id,s.id,p_player_id,'Included in the consolidated multi-match performance profile.'
+  from public.scouting_sessions s where s.id = any(p_session_ids) and s.player_id = p_player_id;
+
+  insert into public.report_versions(report_id,version_number,report_snapshot)
+  values(v_report_id,1,v_snapshot);
+
+  return jsonb_build_object(
+    'report_id',v_report_id,'evidence_grade',v_evidence_grade,
+    'full_match_count',v_full_match_count,'general_rating',v_general_rating,
+    'general_rating_eligible',v_general_rating is not null,'category_metrics',v_category_metrics
+  );
+end;
+$function$;
+
+drop function if exists public.public_report_basis();
+create or replace function public.public_report_basis()
+ returns table(report_id uuid, matches_reviewed integer, position_group text, rubric_version_code text, rubric_status text,
+               observed_count integer, statistical_count integer, analytical_count integer)
+ language sql
+ stable
+ security definer
+ set search_path to ''
+as $function$
+  with latest as (
+    select distinct on (v.report_id) v.report_id, v.report_snapshot -> 'observation_type_counts' as counts
+    from public.report_versions v
+    order by v.report_id, v.version_number desc
+  )
+  select r.id,
+         count(distinct s.match_id)::integer,
+         case when count(distinct rv.id) = 1 then min(rv.position_group) end,
+         case when count(distinct rv.id) = 1 then min(rv.version_code) end,
+         case when count(distinct rv.id) = 1 then min(rv.status) end,
+         case when jsonb_typeof(l.counts -> 'observed') = 'number' then (l.counts ->> 'observed')::integer end,
+         case when jsonb_typeof(l.counts -> 'statistical') = 'number' then (l.counts ->> 'statistical')::integer end,
+         case when jsonb_typeof(l.counts -> 'analytical_inference') = 'number' then (l.counts ->> 'analytical_inference')::integer end
+  from public.scout_reports r
+  join public.players p on p.id = r.player_id and p.profile_status = 'published'
+  join public.scout_report_sessions rs on rs.report_id = r.id
+  join public.scouting_sessions s on s.id = rs.session_id
+  join public.rubric_versions rv on rv.id = s.rubric_version_id
+  left join latest l on l.report_id = r.id
+  where r.report_status = 'published'
+  group by r.id, l.counts
+$function$;
+revoke all on function public.public_report_basis() from public;
+grant execute on function public.public_report_basis() to anon, authenticated;

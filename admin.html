@@ -576,6 +576,18 @@ function formatHistoryRating(value){
  const n=Number(value);
  return Number.isFinite(n)?n.toFixed(2)+'/10':'—';
 }
+// Per-type record counts a version recorded. Versions written before information types existed have none: that is "not recorded", never a guess.
+function observationTypesFromSnapshot(snap){
+ const c=snap&&snap.observation_type_counts;
+ if(!c||typeof c!=='object')return null;
+ const keys=['observed','statistical','analytical_inference'];
+ if(!keys.every(k=>Number.isInteger(c[k])&&c[k]>=0))return null;
+ return {observed:c.observed,statistical:c.statistical,analytical_inference:c.analytical_inference};
+}
+function formatObservationTypes(t){
+ if(!t)return 'Kayıtlı değil (bu sürüm bilgi türü kaydından önce oluşturulmuş)';
+ return 'Doğrudan gözlem '+t.observed+' · İstatistik verisi '+t.statistical+' · Analitik çıkarım '+t.analytical_inference;
+}
 function buildReportHistory(report,versionRows,dependentRows,labelFor){
  const versions=(versionRows||[]).slice().sort((a,b)=>Number(a.version_number)-Number(b.version_number)).map(row=>{
   const snap=row.report_snapshot||{};
@@ -585,7 +597,7 @@ function buildReportHistory(report,versionRows,dependentRows,labelFor){
    methodology:snap.methodology_version||null,rubricCode:rubric.version_code||null,anchorsVersion:rubric.scoring_anchors_version||null,
    grade:snap.evidence_grade||null,rating:snap.general_rating??null,
    sessionCount:Array.isArray(snap.session_ids)?snap.session_ids.length:null,
-   fullMatchCount:snap.full_match_count??null,supersedesId:snap.supersedes_report_id||null
+   fullMatchCount:snap.full_match_count??null,supersedesId:snap.supersedes_report_id||null,observationTypes:observationTypesFromSnapshot(snap)
   };
  });
  const notes=[];
@@ -602,7 +614,7 @@ function buildReportHistory(report,versionRows,dependentRows,labelFor){
  };
 }
 function renderReportHistory(model,esc){
- const rows=model.versions.map(v=>'<tr><td>'+esc(v.number)+'</td><td>'+esc(formatHistoryDate(v.createdAt))+'</td><td>'+esc(v.methodology||'—')+'</td><td>'+esc([v.rubricCode,v.anchorsVersion?('çıpa '+v.anchorsVersion):null].filter(Boolean).join(' · ')||'—')+'</td><td>'+esc(v.grade||'Belirlenmedi')+'</td><td>'+esc(formatHistoryRating(v.rating))+'</td><td>'+esc(v.sessionCount===null?'—':v.sessionCount)+(v.fullMatchCount===null?'':' · '+esc(v.fullMatchCount)+' tam maç')+'</td></tr>').join('')||'<tr><td colspan="7" class="muted">Sürüm yok.</td></tr>';
+ const rows=model.versions.map(v=>'<tr><td>'+esc(v.number)+'</td><td>'+esc(formatHistoryDate(v.createdAt))+'</td><td>'+esc(v.methodology||'—')+'</td><td>'+esc([v.rubricCode,v.anchorsVersion?('çıpa '+v.anchorsVersion):null].filter(Boolean).join(' · ')||'—')+'</td><td>'+esc(v.grade||'Belirlenmedi')+'</td><td>'+esc(formatHistoryRating(v.rating))+'</td><td>'+esc(v.sessionCount===null?'—':v.sessionCount)+(v.fullMatchCount===null?'':' · '+esc(v.fullMatchCount)+' tam maç')+'</td><td>'+esc(formatObservationTypes(v.observationTypes))+'</td></tr>').join('')||'<tr><td colspan="8" class="muted">Sürüm yok.</td></tr>';
  const related=[];
  if(model.supersedes)related.push('<p>Bu rapor şu raporun düzeltmesidir: '+esc(model.supersedes.label)+'</p>');
  if(model.supersededBy.length)related.push('<p>Bu raporun düzeltmeleri: '+model.supersededBy.map(x=>esc(x.label)).join('; ')+'</p>');
@@ -610,7 +622,7 @@ function renderReportHistory(model,esc){
  return '<div class="panel"><div class="tag">Rapor geçmişi</div><h3>Metodoloji ve sürüm geçmişi</h3>'
   +'<p class="muted">Durum: '+esc(model.status)+' · Rapor metodoloji sürümü: '+esc(model.methodologyVersion||'—')+'. Sürümler yalnızca eklenir; mevcut bir sürüm değiştirilemez.</p>'
   +related.join('')+notes
-  +'<div class="tablewrap"><table><thead><tr><th>Sürüm</th><th>Kayıt zamanı</th><th>Metodoloji</th><th>Rubrik</th><th>Kanıt</th><th>Genel puan</th><th>Oturum</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+  +'<div class="tablewrap"><table><thead><tr><th>Sürüm</th><th>Kayıt zamanı</th><th>Metodoloji</th><th>Rubrik</th><th>Kanıt</th><th>Genel puan</th><th>Oturum</th><th>Kayıt türleri</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
   +'<div class="actions"><button class="btn secondary" type="button" data-report-action="close-history">Geçmişi kapat</button></div></div>';
 }
 // REPORT-HISTORY-END

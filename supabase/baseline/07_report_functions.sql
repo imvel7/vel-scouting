@@ -19,6 +19,8 @@ declare
   v_category_count integer := 0;
   v_all_areas_eligible boolean := false;
   v_snapshot jsonb;
+  v_observations jsonb;
+  v_observation_counts jsonb;
 begin
   v_user_id := auth.uid();
   if v_user_id is null then raise exception 'Authentication is required to create a scout report.'; end if;
@@ -134,13 +136,30 @@ begin
   if v_category_count = 0 then raise exception 'No scoring categories exist for the selected rubric version.'; end if;
   if coalesce(v_evidence_grade,'') not in ('A','B') or not v_all_areas_eligible then v_general_rating := null; end if;
 
+  -- Observation records are taken from the database, never from the client-supplied snapshot, so the information type
+  -- (observed / statistical / analytical_inference) and the source note (situation) of every record are preserved in this version.
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id',o.id,'session_id',o.session_id,'session_video_id',o.session_video_id,'criterion_id',o.criterion_id,
+           'video_offset_seconds',o.video_offset_seconds,'match_clock_seconds',o.match_clock_seconds,
+           'category',o.category,'criterion',o.criterion,'situation',o.situation,'observation',o.observation,
+           'evaluation',o.evaluation,'evidence_level',o.evidence_level,'information_type',o.information_type,
+           'created_at',o.created_at) order by o.match_clock_seconds nulls last, o.created_at, o.id),'[]'::jsonb),
+         jsonb_build_object(
+           'observed',count(*) filter (where o.information_type = 'observed'),
+           'statistical',count(*) filter (where o.information_type = 'statistical'),
+           'analytical_inference',count(*) filter (where o.information_type = 'analytical_inference'))
+    into v_observations, v_observation_counts
+  from public.observations o
+  where o.session_id = any(p_session_ids);
+
   v_snapshot := coalesce(p_snapshot,'{}'::jsonb) || jsonb_build_object(
     'player_id',p_player_id,'report_date',p_report_date,'methodology_version',p_methodology_version,
     'rubric_version_id',v_rubric_version_id,'evidence_grade',v_evidence_grade,
     'full_match_count',v_full_match_count,'full_match_review_confirmed',coalesce(p_full_match_review_confirmed,false),
     'general_rating',v_general_rating,'general_rating_eligible',v_general_rating is not null,
     'category_metrics',v_category_metrics,'session_ids',to_jsonb(p_session_ids),
-    'main_role_evidence',p_main_role_evidence,'report_status','draft','created_by',v_user_id
+    'main_role_evidence',p_main_role_evidence,'report_status','draft','created_by',v_user_id,
+    'observations',v_observations,'observation_type_counts',v_observation_counts
   );
 
   perform set_config('vel.report_rpc', 'on', true);
@@ -317,24 +336,34 @@ revoke all on function public.erase_player(uuid, text) from public, anon;
 grant execute on function public.erase_player(uuid, text) to authenticated;
 
 create or replace function public.public_report_basis()
- returns table(report_id uuid, matches_reviewed integer, position_group text, rubric_version_code text, rubric_status text)
+ returns table(report_id uuid, matches_reviewed integer, position_group text, rubric_version_code text, rubric_status text,
+               observed_count integer, statistical_count integer, analytical_count integer)
  language sql
  stable
  security definer
  set search_path to ''
 as $function$
+  with latest as (
+    select distinct on (v.report_id) v.report_id, v.report_snapshot -> 'observation_type_counts' as counts
+    from public.report_versions v
+    order by v.report_id, v.version_number desc
+  )
   select r.id,
          count(distinct s.match_id)::integer,
          case when count(distinct rv.id) = 1 then min(rv.position_group) end,
          case when count(distinct rv.id) = 1 then min(rv.version_code) end,
-         case when count(distinct rv.id) = 1 then min(rv.status) end
+         case when count(distinct rv.id) = 1 then min(rv.status) end,
+         case when jsonb_typeof(l.counts -> 'observed') = 'number' then (l.counts ->> 'observed')::integer end,
+         case when jsonb_typeof(l.counts -> 'statistical') = 'number' then (l.counts ->> 'statistical')::integer end,
+         case when jsonb_typeof(l.counts -> 'analytical_inference') = 'number' then (l.counts ->> 'analytical_inference')::integer end
   from public.scout_reports r
   join public.players p on p.id = r.player_id and p.profile_status = 'published'
   join public.scout_report_sessions rs on rs.report_id = r.id
   join public.scouting_sessions s on s.id = rs.session_id
   join public.rubric_versions rv on rv.id = s.rubric_version_id
+  left join latest l on l.report_id = r.id
   where r.report_status = 'published'
-  group by r.id
+  group by r.id, l.counts
 $function$;
 revoke all on function public.public_report_basis() from public;
 grant execute on function public.public_report_basis() to anon, authenticated;
