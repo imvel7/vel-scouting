@@ -360,7 +360,7 @@ begin
 
   select count(*) into v_no_observation from public.criterion_scores s
   where s.session_id = new.id and s.applicability = 'scored'
-    and not exists (select 1 from public.observations o where o.session_id = new.id and o.criterion_id = s.criterion_id);
+    and not exists (select 1 from public.observations o where o.session_id = new.id and o.criterion_id = s.criterion_id and o.information_type = 'observed');
   if v_no_observation > 0 then
     raise exception '% scored criteria have no timestamped observation.', v_no_observation using errcode = '55000';
   end if;
@@ -368,7 +368,7 @@ begin
   select count(*) into v_high_unsupported from public.criterion_scores s
   where s.session_id = new.id and s.applicability = 'scored' and s.score >= 9
     and (char_length(btrim(coalesce(s.rationale, ''))) < 50
-      or (select count(*) from public.observations o where o.session_id = new.id and o.criterion_id = s.criterion_id) < 2);
+      or (select count(*) from public.observations o where o.session_id = new.id and o.criterion_id = s.criterion_id and o.information_type = 'observed') < 2);
   if v_high_unsupported > 0 then
     raise exception '% criteria scored 9 or 10 need a rationale of at least 50 characters and two observations.', v_high_unsupported
       using errcode = '55000';

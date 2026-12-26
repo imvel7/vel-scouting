@@ -108,12 +108,13 @@
 <form id="session-form">
 <div class="grid">
 <div class="field"><label for="session-player-match">Oyuncu ve maç *</label><select id="session-player-match" required><option value="">Önce oyuncu-maç bağlantısı oluştur</option></select></div>
-<div class="field"><label for="session-rubric">Rubrik sürümü *</label><select id="session-rubric" required><option value="">Rubrik yükleniyor</option></select></div>
+<div class="field"><label for="session-rubric">Rubrik sürümü *</label><select id="session-rubric" required><option value="">Rubrik yükleniyor</option></select><small class="muted" id="session-rubric-hint"></small></div>
 <div class="field" style="grid-column:1/-1"><label for="session-notes">Özel oturum notu</label><input id="session-notes" maxlength="1200" placeholder="Yalnızca personelin göreceği kısa bağlam notu"></div>
 </div>
 <div class="actions"><button class="btn" type="submit" id="save-session">Taslak scouting oturumu oluştur</button></div>
 </form>
 <div id="sessions-message" class="notice">Scouting oturumları yükleniyor.</div>
+<div id="session-detail"></div>
 <div class="tablewrap"><table><thead><tr><th>Oyuncu</th><th>Maç</th><th>Rubrik</th><th>Durum</th><th>Oluşturulma</th><th>İşlem</th></tr></thead><tbody id="sessions-body"><tr><td colspan="6" class="muted">Henüz oturum yok.</td></tr></tbody></table></div>
 </div>
 
@@ -124,6 +125,7 @@
 <div class="field"><label for="scores-session">Scouting oturumu *</label><select id="scores-session"><option value="">Önce scouting oturumu oluştur</option></select></div>
 <div class="field"><label>Rubrik aralığı</label><div class="notice">1–10 · N/E: Gözlemlenmedi · N/A: Uygulanamaz</div></div>
 </div>
+<div id="pilot-data-notice" class="notice error hidden"></div>
 <div id="scores-message" class="notice">Puanlama için bir scouting oturumu seç.</div>
 <div id="score-summary" class="score-summary"></div>
 <div class="field" style="margin:10px 0"><label for="bulk-reason">Toplu gerekçe: N/E veya N/A seçili ve gerekçesi boş kriterler için</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="bulk-reason" maxlength="300" style="flex:1;min-width:220px" placeholder="Örn. Bu maçta bu kriteri değerlendirecek yeterli fırsat veya görüntü olmadı."><button class="btn secondary" type="button" id="bulk-fill">Boş gerekçeleri doldur</button></div><small class="muted">Puanlı kriterlere dokunmaz. Doldurduktan sonra "Puanları kaydet"e basmayı unutma.</small></div>
@@ -239,13 +241,14 @@
 <div class="field"><label for="observation-match-time">Maç saati (Dakika:Saniye) *</label><input id="observation-match-time" required inputmode="numeric" placeholder="48:20" maxlength="8"></div>
 <div class="field"><label for="observation-evaluation">Değerlendirme</label><select id="observation-evaluation"><option value="">Belirtilmedi</option><option value="positive">Olumlu</option><option value="negative">Olumsuz</option><option value="uncertain">Belirsiz</option></select></div>
 <div class="field"><label for="observation-evidence">Kanıt seviyesi</label><select id="observation-evidence"><option value="low">Düşük</option><option value="medium" selected>Orta</option><option value="high">Yüksek</option></select></div>
-<div class="field" style="grid-column:1/-1"><label for="observation-situation">Oyun bağlamı</label><input id="observation-situation" maxlength="500" placeholder="Örn. Rakip geçiş hücumunda, savunma hattı öne çıkmış durumda"></div>
+<div class="field"><label for="observation-information-type">Bilgi türü *</label><select id="observation-information-type"><option value="observed" selected>Doğrudan gözlem</option><option value="statistical">İstatistik verisi</option><option value="analytical_inference">Analitik çıkarım</option></select><small class="muted" id="observation-type-hint"></small></div>
+<div class="field" style="grid-column:1/-1"><label for="observation-situation">Oyun bağlamı / kaynak</label><input id="observation-situation" maxlength="500" placeholder="Örn. Rakip geçiş hücumunda, savunma hattı öne çıkmış durumda"></div>
 <div class="field" style="grid-column:1/-1"><label for="observation-text">Gözlem *</label><textarea id="observation-text" rows="3" maxlength="3000" required placeholder="Oyuncunun yaptığı davranışı, kararını ve takım bağlamını somut biçimde kaydet."></textarea></div>
 </div>
 <div class="actions"><button class="btn" type="submit" id="save-observation">Zaman damgalı gözlemi kaydet</button></div>
 </form>
 <div id="observations-message" class="notice">Gözlem kayıtları yükleniyor.</div>
-<div class="tablewrap"><table><thead><tr><th>Oyuncu / oturum</th><th>Kriter</th><th>Video zamanı</th><th>Maç saati</th><th>Gözlem</th></tr></thead><tbody id="observations-body"><tr><td colspan="5" class="muted">Henüz gözlem yok.</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Oyuncu / oturum</th><th>Kriter</th><th>Video zamanı</th><th>Maç saati</th><th>Tür</th><th>Gözlem</th></tr></thead><tbody id="observations-body"><tr><td colspan="6" class="muted">Henüz gözlem yok.</td></tr></tbody></table></div>
 </div>
 
 <div class="panel">
@@ -320,6 +323,55 @@ function erasureResultText(result){
  return 'Oyuncu kalıcı olarak silindi: '+(r.reports_deleted??0)+' rapor, '+(r.sessions_deleted??0)+' oturum, '+(r.observations_deleted??0)+' gözlem, '+(r.player_matches_deleted??0)+' maç bağlantısı.';
 }
 // ERASE-PLAYER-END
+// SESSION-FLOW-START
+const PILOT_DATA_NOTICE='Pilot rubrik: bu oturumdaki puanlar ve gözlemler pilot verisidir. Bağımsız değerlendiricilerle kalibrasyon tamamlanmadığı için doğrulanmış performans ölçütü veya üretim verisi olarak yorumlanmamalıdır.';
+const RUBRIC_STATUS_TEXT={pilot:'Pilot',active:'Etkin',draft:'Taslak',retired:'Kullanım dışı'};
+function rubricStatusText(r){return RUBRIC_STATUS_TEXT[r?.status]||'Durum bilinmiyor'}
+function isUnvalidatedRubric(r){return !!r&&(r.status==='pilot'||r.status==='draft')}
+// Known position group -> position codes used by the player form. Only groups that exist in the rubric data are listed.
+const POSITION_GROUP_CODES={centre_back:['CB']};
+const POSITION_TEXT_ALIASES={cb:'CB',stoper:'CB','centre-back':'CB','center-back':'CB','central defender':'CB'};
+function normalizePositionCode(position){
+ const t=String(position??'').trim();if(!t)return '';
+ return POSITION_TEXT_ALIASES[t.toLocaleLowerCase('tr')]||t.toUpperCase();
+}
+// A rubric of a known position group fits only players of that position; rubrics of unknown groups cannot be judged and stay selectable.
+function rubricFitsPosition(rubric,position){
+ const codes=POSITION_GROUP_CODES[rubric?.position_group];
+ if(!codes)return true;
+ const code=normalizePositionCode(position);
+ return !!code&&codes.includes(code);
+}
+function rubricOptionsForPosition(rubrics,position){
+ const code=normalizePositionCode(position);
+ const options=(rubrics||[]).filter(r=>rubricFitsPosition(r,position));
+ let hint='';
+ if(!code)hint='Oyuncunun ana mevkisi kayıtlı değil; pozisyona uygun rubrik seçimi doğrulanamıyor.';
+ else if(!options.length)hint='Bu oyuncunun mevkisi ('+code+') için tanımlı bir rubrik bulunamadı; oturum oluşturulamaz.';
+ else if(options.length<(rubrics||[]).length)hint='Yalnızca oyuncunun mevkisine ('+code+') uygun rubrikler gösteriliyor.';
+ return {options,hint};
+}
+const INFORMATION_TYPES={
+ observed:{label:'Doğrudan gözlem',hint:'Maç videosunda doğrudan görülen davranış. Puanın dayanağı olarak yalnızca bu tür sayılır.',requiresSource:false,allowsHigh:true},
+ statistical:{label:'İstatistik verisi',hint:'İstatistik sağlayıcısından gelen veri. Doğrudan gözlem yerine geçmez; kaynağı "Oyun bağlamı / kaynak" alanına yaz.',requiresSource:true,allowsHigh:false},
+ analytical_inference:{label:'Analitik çıkarım',hint:'Gözlem ve verilerden yapılan çıkarım. Doğrudan gözlem veya kesin bilgi olarak kaydedilmez; en fazla orta kanıt seviyesi.',requiresSource:false,allowsHigh:false}
+};
+function informationTypeLabel(type){return INFORMATION_TYPES[type]?.label||'Tür bilinmiyor'}
+function informationTypeError(type,evidence,situation){
+ const t=INFORMATION_TYPES[type];
+ if(!t)return 'Bilgi türü seçilmelidir.';
+ if(!t.allowsHigh&&evidence==='high')return t.label+' için kanıt seviyesi "Yüksek" seçilemez.';
+ if(t.requiresSource&&!String(situation||'').trim())return t.label+' için kaynağı "Oyun bağlamı / kaynak" alanına yazmalısın.';
+ return null;
+}
+function sessionSummary(criteriaCount,scores,observations){
+ const out={criteria:criteriaCount||0,scored:0,not_observed:0,not_applicable:0,unsaved:0,observed:0,statistical:0,analytical_inference:0};
+ for(const r of scores||[]){if(['scored','not_observed','not_applicable'].includes(r.applicability))out[r.applicability]++}
+ out.unsaved=Math.max(0,out.criteria-out.scored-out.not_observed-out.not_applicable);
+ for(const o of observations||[]){if(['observed','statistical','analytical_inference'].includes(o.information_type))out[o.information_type]++}
+ return out;
+}
+// SESSION-FLOW-END
 // PLAYER-STATUS-START
 const PLAYER_STATUS_LABELS={draft:'Taslak',published:'Yayında',archived:'Arşivlendi'};
 const PLAYER_STATUS_TRANSITIONS=[
@@ -746,8 +798,17 @@ async function loadRubrics(){
  const {data,error}=await supabase.from('rubric_versions').select('id,version_code,position_group,methodology_version,scoring_anchors_version,status').in('status',['pilot','active']).order('created_at',{ascending:false});
  if(error){rubrics=[];message($('sessions-message'),'Rubrikler alınamadı: '+error.message,'error');return}
  rubrics=data||[];
- $('session-rubric').innerHTML='<option value="">Rubrik seç</option>'+rubrics.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.version_code)+' · '+esc(r.position_group)+' · '+esc(r.status)+'</option>').join('');
- if(rubrics.length===1)$('session-rubric').value=rubrics[0].id;
+ refreshSessionRubricOptions();
+}
+function refreshSessionRubricOptions(){
+ const pm=playerMatches.find(x=>String(x.id)===$('session-player-match').value);
+ const player=pm?records.find(p=>String(p.id)===String(pm.player_id)):null;
+ const previous=$('session-rubric').value;
+ const {options,hint}=pm?rubricOptionsForPosition(rubrics,player?.main_position):{options:rubrics,hint:'Önce oyuncu-maç bağlantısını seç; rubrikler oyuncunun mevkisine göre filtrelenir.'};
+ $('session-rubric').innerHTML='<option value="">Rubrik seç</option>'+options.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.version_code)+' · '+esc(r.position_group)+' · '+esc(rubricStatusText(r))+'</option>').join('');
+ if(options.some(r=>String(r.id)===previous))$('session-rubric').value=previous;
+ else if(options.length===1)$('session-rubric').value=options[0].id;
+ $('session-rubric-hint').textContent=hint;
 }
 function populateSessionParticipants(){
  $('session-player-match').innerHTML='<option value="">Oyuncu-maç bağlantısı seç</option>'+playerMatches.map(pm=>{
@@ -755,6 +816,7 @@ function populateSessionParticipants(){
   const match=matches.find(m=>String(m.id)===String(pm.match_id));
   return '<option value="'+esc(pm.id)+'">'+esc(player?.full_name||'Oyuncu')+' · '+esc(match?formatMatchLabel(match):'Maç')+'</option>';
  }).join('');
+ refreshSessionRubricOptions();
 }
 async function validateSessionForTransition(session,strict){
  const criteria=rubricCriteria.filter(c=>String(c.rubric_version_id)===String(session.rubric_version_id));
@@ -820,6 +882,42 @@ async function transitionScoutingSession(sessionId,action){
  await loadSessions();
  await loadCriterionScores();
 }
+async function showSessionDetail(sessionId){
+ const host=$('session-detail');
+ const s=scoutingSessions.find(x=>String(x.id)===String(sessionId));
+ if(!s){host.innerHTML='';return}
+ host.innerHTML='<div class="notice">Oturum ayrıntıları yükleniyor...</div>';
+ try{
+  const [scoreResult,obsResult,metaResult,rubricResult]=await Promise.all([
+   supabase.from('criterion_scores').select('applicability').eq('session_id',s.id),
+   supabase.from('observations').select('information_type').eq('session_id',s.id),
+   supabase.from('scouting_sessions').select('private_notes').eq('id',s.id).single(),
+   supabase.from('rubric_versions').select('id,version_code,position_group,methodology_version,scoring_anchors_version,status').eq('id',s.rubric_version_id).single()
+  ]);
+  for(const r of [scoreResult,obsResult,metaResult,rubricResult])if(r.error)throw r.error;
+  const rubric=rubricResult.data;
+  const criteriaCount=rubricCriteria.filter(c=>String(c.rubric_version_id)===String(s.rubric_version_id)).length;
+  const sum=sessionSummary(criteriaCount,scoreResult.data,obsResult.data);
+  const player=records.find(p=>String(p.id)===String(s.player_id));
+  const match=matches.find(m=>String(m.id)===String(s.match_id));
+  const videoCount=sessionVideos.filter(v=>String(v.session_id)===String(s.id)).length;
+  const statusLabel={draft:'Taslak',in_review:'İncelemede',completed:'Tamamlandı',locked:'Kilitli'}[s.status]||s.status;
+  const fmt=v=>v?new Date(v).toLocaleString('tr-TR'):'—';
+  const row=(k,v)=>'<tr><td class="muted">'+esc(k)+'</td><td>'+v+'</td></tr>';
+  host.innerHTML='<div class="panel" style="margin-top:14px"><div class="tag">Oturum ayrıntısı</div><h3>'+esc(player?.full_name||'Oyuncu')+' · '+esc(match?formatMatchLabel(match):'Maç')+'</h3>'
+   +(isUnvalidatedRubric(rubric)?'<div class="notice error">'+esc(PILOT_DATA_NOTICE)+'</div>':'')
+   +'<div class="tablewrap"><table><tbody>'
+   +row('Durum',esc(statusLabel)+(['completed','locked'].includes(s.status)?' (salt okunur)':''))
+   +row('Rubrik',esc(rubric?.version_code||'—')+' · '+esc(rubric?.position_group||'—')+' · metodoloji '+esc(rubric?.methodology_version||'—')+' · çıpalar '+esc(rubric?.scoring_anchors_version||'—')+' · '+esc(rubricStatusText(rubric)))
+   +row('Kriterler','Toplam '+sum.criteria+' · puanlı '+sum.scored+' · N/E '+sum.not_observed+' · N/A '+sum.not_applicable+' · kaydedilmemiş '+sum.unsaved)
+   +row('Kayıtlar','Doğrudan gözlem '+sum.observed+' · İstatistik verisi '+sum.statistical+' · Analitik çıkarım '+sum.analytical_inference)
+   +row('Bağlı video',String(videoCount))
+   +row('Oluşturulma / başlama / tamamlanma',esc(fmt(s.created_at))+' / '+esc(fmt(s.started_at))+' / '+esc(fmt(s.completed_at)))
+   +row('Özel not (yalnızca personel)',esc(metaResult.data?.private_notes||'—'))
+   +'</tbody></table></div><div class="actions"><button class="btn secondary" type="button" id="close-session-detail">Ayrıntıyı kapat</button></div></div>';
+  $('close-session-detail').addEventListener('click',()=>{host.innerHTML=''});
+ }catch(err){host.innerHTML='<div class="notice error">Oturum ayrıntıları alınamadı: '+esc(err.message||'Bilinmeyen hata')+'</div>'}
+}
 async function loadSessions(){
  const {data,error}=await supabase.from('scouting_sessions').select('id,player_id,player_match_id,match_id,rubric_version_id,status,created_at,started_at,completed_at').order('created_at',{ascending:false}).limit(100);
  if(error){message($('sessions-message'),'Scouting oturumları alınamadı: '+error.message,'error');return}
@@ -837,7 +935,7 @@ async function loadSessions(){
     :s.status==='completed'
      ?'<div class="rowactions"><button class="btn secondary" type="button" data-session-action="reopen" data-session-id="'+esc(s.id)+'">Yeniden aç</button><button class="btn danger" type="button" data-session-action="lock" data-session-id="'+esc(s.id)+'">Kilitle</button></div>'
      :'Salt okunur';
-  return '<tr><td>'+esc(player?.full_name||'Oyuncu')+'</td><td>'+esc(match?formatMatchLabel(match):'Maç')+'</td><td>'+esc(rubric?.version_code||'Rubrik')+'</td><td class="status">'+esc(statusLabel)+'</td><td>'+esc(created)+'</td><td>'+action+'</td></tr>';
+  return '<tr><td>'+esc(player?.full_name||'Oyuncu')+'</td><td>'+esc(match?formatMatchLabel(match):'Maç')+'</td><td>'+esc(rubric?.version_code||'Rubrik')+(rubric?' <small class="muted">('+esc(rubricStatusText(rubric))+')</small>':'')+'</td><td class="status">'+esc(statusLabel)+'</td><td>'+esc(created)+'</td><td><div class="rowactions"><button class="btn secondary" type="button" data-session-detail="'+esc(s.id)+'">Ayrıntı</button>'+action+'</div></td></tr>';
  }).join('')||'<tr><td colspan="6" class="muted">Henüz scouting oturumu yok.</td></tr>';
  message($('sessions-message'),scoutingSessions.length+' scouting oturumu bulundu.',scoutingSessions.length?'ok':'');
 }
@@ -1007,13 +1105,13 @@ async function loadRubricCriteria(){
  renderCriterionScoring();
 }
 async function loadObservations(){
- const {data,error}=await supabase.from('observations').select('id,session_id,session_video_id,criterion_id,video_offset_seconds,match_clock_seconds,category,criterion,observation,evaluation,evidence_level,created_at').not('session_id','is',null).order('created_at',{ascending:false}).limit(150);
+ const {data,error}=await supabase.from('observations').select('id,session_id,session_video_id,criterion_id,video_offset_seconds,match_clock_seconds,category,criterion,observation,evaluation,evidence_level,information_type,created_at').not('session_id','is',null).order('created_at',{ascending:false}).limit(150);
  if(error){observations=[];message($('observations-message'),'Gözlemler alınamadı: '+error.message,'error');return}
  observations=data||[];
  $('observations-body').innerHTML=observations.map(o=>{
   const s=scoutingSessions.find(x=>String(x.id)===String(o.session_id));
-  return '<tr><td>'+esc(s?sessionLabel(s):'Oturum')+'</td><td>'+esc(o.criterion)+'</td><td>'+esc(formatClock(o.video_offset_seconds))+'</td><td>'+esc(formatClock(o.match_clock_seconds))+'</td><td>'+esc(o.observation)+'</td></tr>';
- }).join('')||'<tr><td colspan="5" class="muted">Henüz zaman damgalı gözlem yok.</td></tr>';
+  return '<tr><td>'+esc(s?sessionLabel(s):'Oturum')+'</td><td>'+esc(o.criterion)+'</td><td>'+esc(formatClock(o.video_offset_seconds))+'</td><td>'+esc(formatClock(o.match_clock_seconds))+'</td><td>'+esc(informationTypeLabel(o.information_type))+'</td><td>'+esc(o.observation)+'</td></tr>';
+ }).join('')||'<tr><td colspan="6" class="muted">Henüz zaman damgalı gözlem yok.</td></tr>';
  message($('observations-message'),observations.length+' oturum gözlemi bulundu.',observations.length?'ok':'');
  renderCriterionScoring();
 }
@@ -1079,8 +1177,15 @@ function updateCriterionAnchor(criterionId){
  preview.textContent=scoreAnchorText(criterion,select.value);
  renderScoreSummary();
 }
+function updatePilotDataNotice(session){
+ const el=$('pilot-data-notice');
+ const rubric=session?rubrics.find(r=>String(r.id)===String(session.rubric_version_id)):null;
+ if(rubric&&isUnvalidatedRubric(rubric)){el.textContent=PILOT_DATA_NOTICE;el.classList.remove('hidden')}
+ else{el.textContent='';el.classList.add('hidden')}
+}
 function renderCriterionScoring(){
  const session=selectedScoringSession();
+ updatePilotDataNotice(session);
  const host=$('scores-content'),save=$('save-criterion-scores');
  if(!session){
   host.innerHTML='<div class="notice">Puanlama ekranını açmak için bir scouting oturumu seç veya önce yeni bir oturum oluştur.</div>';
@@ -1384,13 +1489,15 @@ $('session-form').addEventListener('submit',async e=>{
   const pm=playerMatches.find(x=>String(x.id)===$('session-player-match').value);
   const rubric=rubrics.find(x=>String(x.id)===$('session-rubric').value);
   if(!pm||!rubric)throw new Error('Oyuncu-maç bağlantısı ve rubrik seçilmelidir.');
+  const sessionPlayer=records.find(p=>String(p.id)===String(pm.player_id));
+  if(!rubricFitsPosition(rubric,sessionPlayer?.main_position))throw new Error('Seçilen rubrik oyuncunun mevkisine uygun değil.');
   const result=await supabase.from('scouting_sessions').insert({
    player_id:pm.player_id,player_match_id:pm.id,match_id:pm.match_id,
    rubric_version_id:rubric.id,evaluator_user_id:currentUser.id,
    status:'draft',private_notes:$('session-notes').value.trim()||null
   }).select('id').single();
   if(result.error)throw result.error;
-  $('session-form').reset();if(rubrics.length===1)$('session-rubric').value=rubrics[0].id;
+  $('session-form').reset();refreshSessionRubricOptions();
   message($('sessions-message'),'Taslak scouting oturumu oluşturuldu.','ok');
   await loadSessions();await loadCriterionScores();
  }catch(err){message($('sessions-message'),'Scouting oturumu oluşturulamadı: '+(err.message||'Bilinmeyen hata'),'error')}
@@ -1551,6 +1658,8 @@ $('access-form').addEventListener('submit',async e=>{
  finally{btn.disabled=false;btn.textContent='Erişim kontrolünü kaydet'}
 });
 $('sessions-body').addEventListener('click',async e=>{
+ const detailButton=e.target.closest('button[data-session-detail]');
+ if(detailButton){await showSessionDetail(detailButton.dataset.sessionDetail);return}
  const button=e.target.closest('button[data-session-action]');
  if(!button)return;
  button.disabled=true;
@@ -1559,6 +1668,7 @@ $('sessions-body').addEventListener('click',async e=>{
  finally{button.disabled=false}
 });
 $('scores-session').addEventListener('change',loadCriterionScores);
+$('session-player-match').addEventListener('change',refreshSessionRubricOptions);
 $('scores-content').addEventListener('change',e=>{
  const id=e.target?.dataset?.criterionScore;
  if(id)updateCriterionAnchor(id);
@@ -1571,6 +1681,14 @@ $('save-criterion-scores').addEventListener('click',async()=>{
 });
 
 $('observation-session').addEventListener('change',populateObservationTargets);
+function updateObservationTypeHint(){
+ const t=INFORMATION_TYPES[$('observation-information-type').value];
+ $('observation-type-hint').textContent=t?t.hint:'';
+ const high=$('observation-evidence').querySelector('option[value="high"]');
+ if(high){high.disabled=!!t&&!t.allowsHigh;if(high.disabled&&$('observation-evidence').value==='high')$('observation-evidence').value='medium'}
+}
+$('observation-information-type').addEventListener('change',updateObservationTypeHint);
+updateObservationTypeHint();
 $('observation-form').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('save-observation');btn.disabled=true;btn.textContent='Kaydediliyor...';
  try{
@@ -1592,6 +1710,8 @@ $('observation-form').addEventListener('submit',async e=>{
   if(!category)throw new Error('Kriterin rubrik kategorisi bulunamadı.');
   const observation=$('observation-text').value.trim();
   if(!observation)throw new Error('Gözlem metni zorunludur.');
+  const typeError=informationTypeError($('observation-information-type').value,$('observation-evidence').value,$('observation-situation').value);
+  if(typeError)throw new Error(typeError);
   const payload={
    player_match_id:s.player_match_id,session_id:s.id,session_video_id:sv.id,
    rubric_version_id:s.rubric_version_id,criterion_id:criterion.id,
@@ -1600,11 +1720,12 @@ $('observation-form').addEventListener('submit',async e=>{
    minute,category:category.category_name,criterion:criterion.criterion_name,
    situation:$('observation-situation').value.trim()||null,observation,
    evaluation:$('observation-evaluation').value||null,
-   evidence_level:$('observation-evidence').value
+   evidence_level:$('observation-evidence').value,
+   information_type:$('observation-information-type').value
   };
   const {error}=await supabase.from('observations').insert(payload);
   if(error)throw error;
-  $('observation-form').reset();$('observation-evidence').value='medium';$('observation-period').value='unknown';populateObservationTargets();
+  $('observation-form').reset();$('observation-evidence').value='medium';$('observation-period').value='unknown';$('observation-information-type').value='observed';updateObservationTypeHint();populateObservationTargets();
   message($('observations-message'),'Zaman damgalı gözlem kaydedildi.','ok');
   await loadObservations();
  }catch(err){message($('observations-message'),'Gözlem kaydedilemedi: '+(err.message||'Bilinmeyen hata'),'error')}
