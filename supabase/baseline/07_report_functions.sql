@@ -317,7 +317,7 @@ revoke all on function public.erase_player(uuid, text) from public, anon;
 grant execute on function public.erase_player(uuid, text) to authenticated;
 
 create or replace function public.public_report_basis()
- returns table(report_id uuid, matches_reviewed integer, position_group text, rubric_version_code text)
+ returns table(report_id uuid, matches_reviewed integer, position_group text, rubric_version_code text, rubric_status text)
  language sql
  stable
  security definer
@@ -326,7 +326,8 @@ as $function$
   select r.id,
          count(distinct s.match_id)::integer,
          case when count(distinct rv.id) = 1 then min(rv.position_group) end,
-         case when count(distinct rv.id) = 1 then min(rv.version_code) end
+         case when count(distinct rv.id) = 1 then min(rv.version_code) end,
+         case when count(distinct rv.id) = 1 then min(rv.status) end
   from public.scout_reports r
   join public.players p on p.id = r.player_id and p.profile_status = 'published'
   join public.scout_report_sessions rs on rs.report_id = r.id
