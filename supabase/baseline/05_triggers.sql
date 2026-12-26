@@ -16,3 +16,4 @@ CREATE TRIGGER scouting_sessions_guard_immutable BEFORE DELETE OR UPDATE ON publ
 CREATE TRIGGER scouting_sessions_set_updated_at BEFORE UPDATE ON public.scouting_sessions FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 CREATE TRIGGER scouting_sessions_validate_completion BEFORE UPDATE ON public.scouting_sessions FOR EACH ROW EXECUTE FUNCTION private.validate_scouting_session_completion();
 CREATE TRIGGER trg_seed_default_video_rights_assessments AFTER INSERT ON public.videos FOR EACH ROW EXECUTE FUNCTION private.seed_default_video_rights_assessments();
+CREATE TRIGGER scouting_sessions_validate_rubric_position BEFORE INSERT OR UPDATE OF player_id, rubric_version_id ON public.scouting_sessions FOR EACH ROW EXECUTE FUNCTION private.validate_session_rubric_position();

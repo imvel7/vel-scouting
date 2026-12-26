@@ -335,10 +335,10 @@ function normalizePositionCode(position){
  const t=String(position??'').trim();if(!t)return '';
  return POSITION_TEXT_ALIASES[t.toLocaleLowerCase('tr')]||t.toUpperCase();
 }
-// A rubric of a known position group fits only players of that position; rubrics of unknown groups cannot be judged and stay selectable.
+// A rubric fits only players of its position group. Groups without a mapping never fit (the database rejects them too: migration 20261226190000).
 function rubricFitsPosition(rubric,position){
  const codes=POSITION_GROUP_CODES[rubric?.position_group];
- if(!codes)return true;
+ if(!codes)return false;
  const code=normalizePositionCode(position);
  return !!code&&codes.includes(code);
 }
@@ -1508,7 +1508,10 @@ $('session-form').addEventListener('submit',async e=>{
    rubric_version_id:rubric.id,evaluator_user_id:currentUser.id,
    status:'draft',private_notes:$('session-notes').value.trim()||null
   }).select('id').single();
-  if(result.error)throw result.error;
+  if(result.error){
+   if(result.error.code==='23514'&&/Rubric position group/.test(result.error.message||''))throw new Error('Veritabanı bu rubriği oyuncunun mevkisi için kabul etmedi; seçilen rubrik oyuncunun mevkisine uygun değil.');
+   throw result.error;
+  }
   $('session-form').reset();refreshSessionRubricOptions();
   message($('sessions-message'),'Taslak scouting oturumu oluşturuldu.','ok');
   await loadSessions();await loadCriterionScores();

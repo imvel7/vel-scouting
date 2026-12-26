@@ -398,3 +398,33 @@ revoke all on function
   from public, anon, authenticated;
 revoke all on function private.is_vel_admin(), private.is_vel_staff() from public, anon;
 grant execute on function private.is_vel_admin(), private.is_vel_staff() to authenticated;
+
+create or replace function private.validate_session_rubric_position()
+ returns trigger
+ language plpgsql
+ set search_path to ''
+as $function$
+declare
+  v_group text;
+  v_position text;
+begin
+  if current_user not in ('authenticated','anon') then
+    return new; -- maintenance connections are not restricted
+  end if;
+  if tg_op = 'UPDATE' and new.player_id is not distinct from old.player_id
+     and new.rubric_version_id is not distinct from old.rubric_version_id then
+    return new;
+  end if;
+  select position_group into v_group from public.rubric_versions where id = new.rubric_version_id;
+  select main_position into v_position from public.players where id = new.player_id;
+  -- the only mapping that exists: centre_back <-> CB (aliases as in the panel); any other group fails closed
+  if not coalesce(v_group = 'centre_back'
+                  and lower(btrim(coalesce(v_position,''))) in ('cb','stoper','centre-back','center-back','central defender'), false) then
+    raise exception 'Rubric position group "%" does not fit the player''s main position "%".', coalesce(v_group,'?'), coalesce(v_position,'not recorded')
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function private.validate_session_rubric_position() from public, anon, authenticated;

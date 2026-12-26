@@ -7,7 +7,7 @@ const html = fs.readFileSync('admin.html', 'utf8');
 const a = html.indexOf('// SESSION-FLOW-START'), b = html.indexOf('// SESSION-FLOW-END');
 assert.ok(a > 0 && b > a);
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(html.slice(a, b) + '\nthis.f={PILOT_DATA_NOTICE,rubricStatusText,isUnvalidatedRubric,normalizePositionCode,rubricFitsPosition,rubricOptionsForPosition,INFORMATION_TYPES,informationTypeLabel,informationTypeError,sessionSummary};', ctx);
+vm.runInContext(html.slice(a, b) + '\nthis.f={POSITION_GROUP_CODES,PILOT_DATA_NOTICE,rubricStatusText,isUnvalidatedRubric,normalizePositionCode,rubricFitsPosition,rubricOptionsForPosition,INFORMATION_TYPES,informationTypeLabel,informationTypeError,sessionSummary};', ctx);
 const f = ctx.f; const j = x => JSON.parse(JSON.stringify(x));
 const cb = { id: 'r1', position_group: 'centre_back', status: 'pilot', version_code: 'CB-METH-0.8-ANCHORS-1.0' };
 const other = { id: 'r2', position_group: 'some_new_group', status: 'active', version_code: 'X-1' };
@@ -16,10 +16,25 @@ test('rubric fits only the matching position: centre-back rubric is never offere
   for (const pos of ['CB', 'cb', 'Stoper', ' stoper ', 'centre-back']) assert.equal(f.rubricFitsPosition(cb, pos), true, pos);
   for (const pos of ['GK', 'RB', 'ST', 'Kaleci', '', null, undefined]) assert.equal(f.rubricFitsPosition(cb, pos), false, String(pos));
 });
-test('rubrics of unknown groups stay selectable (they cannot be judged), and are never invented as a match for CB', () => {
-  assert.equal(f.rubricFitsPosition(other, 'GK'), true);
+test('rubrics of unmapped groups are never selectable (same fail-closed rule as the database), and never invented as a match for CB', () => {
+  assert.equal(f.rubricFitsPosition(other, 'GK'), false);
+  assert.equal(f.rubricFitsPosition(other, 'CB'), false);
+  assert.equal(f.rubricFitsPosition(null, 'CB'), false);
   const o = j(f.rubricOptionsForPosition([cb, other], 'GK'));
-  assert.deepEqual(o.options.map(r => r.id), ['r2']); assert.match(o.hint, /Yalnızca oyuncunun mevkisine \(GK\) uygun/);
+  assert.deepEqual(o.options.map(r => r.id), []); assert.match(o.hint, /oturum oluşturulamaz/);
+  const c = j(f.rubricOptionsForPosition([cb, other], 'CB'));
+  assert.deepEqual(c.options.map(r => r.id), ['r1']);
+});
+test('panel and database use the same position mapping (migration 20261226190000)', () => {
+  const sql = fs.readFileSync(new URL('../supabase/migrations/20261226190000_enforce_session_rubric_position.sql', import.meta.url), 'utf8');
+  const baseline = fs.readFileSync(new URL('../supabase/baseline/04_functions.sql', import.meta.url), 'utf8');
+  const list = (txt) => { const m = txt.match(/in \(('cb'[^)]*)\), false\)/); assert.ok(m, 'alias list not found'); return m[1].split(',').map(x => x.trim().replace(/'/g, '')); };
+  const aliases = list(sql);
+  assert.deepEqual(list(baseline), aliases, 'baseline and migration disagree');
+  assert.match(sql, /v_group = 'centre_back'/);
+  for (const a of aliases) assert.equal(f.rubricFitsPosition(cb, a), true, 'panel rejects DB alias ' + a);
+  for (const a of ['gk', 'rb', 'st', 'defender', 'centre back']) { assert.ok(!aliases.includes(a)); assert.equal(f.rubricFitsPosition(cb, a), false, a); }
+  assert.deepEqual(Object.keys(JSON.parse(JSON.stringify(f.POSITION_GROUP_CODES))), ['centre_back']);
 });
 test('option hints: missing position, no rubric available, filtered', () => {
   assert.match(f.rubricOptionsForPosition([cb], '').hint, /mevkisi kayıtlı değil/);
@@ -63,4 +78,9 @@ test('existing guards are kept: no new writes to session status or scores in the
   assert.match(html, /Tamamlanmış veya kilitli oturuma yeni gözlem eklenemez/);
   const detail = html.slice(html.indexOf('async function showSessionDetail'), html.indexOf('async function loadSessions'));
   assert.doesNotMatch(detail, /\.(insert|update|delete|upsert)\(/);
+});
+
+test('session creation shows a Turkish message when the database rejects a rubric/position mismatch', () => {
+  assert.match(html, /result\.error\.code==='23514'&&\/Rubric position group\/\.test\(result\.error\.message\|\|''\)\)throw new Error\('Veritabanı bu rubriği/);
+  assert.ok(html.indexOf("scouting_sessions').insert") < html.indexOf("result.error.code==='23514'"));
 });
