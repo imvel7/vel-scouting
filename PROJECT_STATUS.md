@@ -24,11 +24,12 @@ Migration'lar bu sırayla uygulanmalıdır (altıncısı regresyon sonrası ekle
 4. `20261224120000_observation_information_type.sql` – `observations.information_type` (`observed` / `statistical` / `analytical_inference`, varsayılan `observed`) ve kısıtlar; tamamlama kuralları yalnızca `observed` kayıtları sayar. Panelde oturum oluşturma/listeleme/ayrıntı akışı, mevkiye göre rubrik süzme, bilgi türü seçimi.
 5. `20261225090000_report_observation_types.sql` – Rapor anlık görüntüsü gözlemleri ve tür sayılarını (`observation_type_counts`) veritabanından yazar; geçmiş ekranında "Kayıt türleri", herkese açık sayfada tür sayıları. Eski sürümler geriye dönük doldurulmadı ("kayıtlı değil").
 6. `20261226190000_enforce_session_rubric_position.sql` – (26 Aralık, regresyon sonrası) Scouting oturumunda rubrik–mevki eşleşmesi veritabanında zorunlu: yalnızca `centre_back` ↔ `CB`; kayıtsız mevki ve eşleşmesiz grup reddedilir. Mevcut oturumlar değişmedi. Panel aynı kuralı uygular.
+7. `20261227120000_require_completed_sessions_for_reports.sql` – (27 Aralık, Aşama 1 denetimi; yerel dal `stage1/hardening`, PR #96'nın parçası değil) `create_scout_report_bundle()` taslak/incelemedeki oturumları reddeder (22023); önceden yalnızca çoklu maç yolu bunu zorunlu kılıyordu. Yerelde test edildi, CI'da henüz çalışmadı, canlıya uygulanmadı.
 
 Belge çalışması: `README.md`, `KURULUM.md`, `ROADMAP.md` (§0, §45) güncellendi; bu belge ve `supabase/baseline/README.md` de şimdi güncellendi.
 
 ## Testler ve CI (bu ortamda ne çalıştı, ne çalışmadı)
-- **Yerel, PostgreSQL 16:** `scripts/replay_baseline.sh` baseline'ı boş veritabanına kurup 11 geri alınan SQL testini çalıştırır: **11/11 geçti**.
+- **Yerel, PostgreSQL 16:** `scripts/replay_baseline.sh` baseline'ı boş veritabanına kurup 12 geri alınan SQL testini çalıştırır: **12/12 geçti** (12.si Aşama 1 dalında; `main` ve PR #96'da 11 test vardır).
 - **Yerel, Node 22 sahte Supabase istemcisiyle:** `node --test tests/*.test.mjs` **71/71 geçti** (eskiden 29'du). Bunlar gerçek veritabanına bağlanmaz.
 - **Tarayıcı:** yönetim paneli ve herkese açık sayfa, Supabase'in yerine konan sahte bir istemciyle Playwright'ta denendi; gerçek Supabase ile tarayıcı denemesi **yapılmadı**.
 - **CI (PostgreSQL 17):** `db-baseline-tests.yml`, `admin-ui-tests.yml`, `public-site-privacy.yml` workflow'ları tanımlı; yeni testler dahil **henüz çalışmadı**. Yerel PostgreSQL 16 sonucu CI sonucu yerine geçmez.

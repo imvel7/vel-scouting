@@ -83,6 +83,7 @@ Gösterilmez (personel erişiminde kalır): doğum tarihi, özel notlar, gözlem
 ## Testler
 
 - **Veritabanı:** `scripts/replay_baseline.sh` boş bir PostgreSQL'e `supabase/baseline/` dosyalarını kurar ve `supabase/tests/` altındaki geri alınan testlerden 11'ini çalıştırır. Bu belgenin yazıldığı sırada **yerel PostgreSQL 16'da** 11/11 geçti. CI (`.github/workflows/db-baseline-tests.yml`) PostgreSQL 17 kullanır; son geliştirmeler henüz GitHub'a gönderilmediği (push edilmediği) için CI'da **çalışmadı**. `scouting_session_immutability_test.sql` canlı projede çalıştırılmak üzere yazılmıştır, replay betiğinde yoktur.
+- Aşama 1 mimari/güvenlik denetimi: `architecture/STAGE1_AUDIT_v1.0.md`.
 - **Panel ve sayfa mantığı:** `node --test tests/*.test.mjs` (CI'da Node 22). Yerelde 71/71 geçti; tarayıcı olmadan, sahte Supabase istemcisiyle çalışır. Bu testler gerçek veritabanına karşı değildir.
 - Gerçek personel hesabıyla tarayıcı testi 26 Kasım'da kısmen yapıldı (`ROADMAP.md` §41); altı geliştirme ve bir düzeltme gerçek hesapla denenmedi.
 

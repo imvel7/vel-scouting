@@ -47,6 +47,7 @@ to an existing database, are:
 | 4 | `20261224120000_observation_information_type.sql` | `observations.information_type` (`observed` / `statistical` / `analytical_inference`, default `observed`), two check constraints, and completion validation that counts only `observed` records | `01_tables`, `02_constraints`, `04_functions` | `observation_information_type_test.sql` |
 | 5 | `20261225090000_report_observation_types.sql` | `create_scout_report_bundle()` writes snapshot `observations` and `observation_type_counts` from the database; `public_report_basis()` also returns the three counts (dropped and recreated). Needs 4. | `07_report_functions` | `report_observation_types_test.sql` |
 | 6 | `20261226190000_enforce_session_rubric_position.sql` | trigger `scouting_sessions_validate_rubric_position` (function `private.validate_session_rubric_position()`): on INSERT and on updates of `player_id`/`rubric_version_id`, for API roles only, the rubric's `position_group` must map to the player's `main_position`. Only `centre_back` ↔ `CB` (aliases `stoper`, `centre-back`, `center-back`, `central defender`, case-insensitive) exists; a player without a main position or a group without a mapping is rejected (23514). Existing sessions/reports untouched. | `04_functions`, `05_triggers` | `session_rubric_position_test.sql` |
+| 7 | `20261227120000_require_completed_sessions_for_reports.sql` | `create_scout_report_bundle()` rejects sessions that are not `completed`/`locked` (22023); same rule the multi-match wrapper already had. Needs 5. | `07_report_functions` | `report_session_status_test.sql` |
 
 Migrations 3 and 5 recreate the function from 2, so the order matters. Migration 2 alone does not satisfy `public_report_basis_test.sql` (the test reads `rubric_status`).
 Report versions written before migration 5 are not back-filled and show as "not recorded".
@@ -64,9 +65,9 @@ Report versions written before migration 5 are not back-filled and show as "not 
 ## Tests and test environment
 
 `scripts/replay_baseline.sh` loads `supabase/baseline/0*.sql` (including the CI-only stubs), then `supabase/tests/ci_fixture.sql` (a tiny pilot rubric used only by the tests; never applied to a live database), then runs
-11 rolled-back tests in this order: `report_creation_guard`, `report_history_protection`, `report_status_authorization`, `session_completion_rules`, `session_transition_rules`,
-`player_erasure`, `player_profile_status`, `public_report_basis`, `observation_information_type`, `report_observation_types`, `session_rubric_position`. Each test ends with `RAISE EXCEPTION '<NAME>_TESTS_PASSED'`, so it rolls back; any other outcome fails the run.
-Locally 11/11 passed on PostgreSQL 16.
+12 rolled-back tests in this order: `report_creation_guard`, `report_history_protection`, `report_status_authorization`, `session_completion_rules`, `session_transition_rules`,
+`player_erasure`, `player_profile_status`, `public_report_basis`, `observation_information_type`, `report_observation_types`, `session_rubric_position`, `report_session_status`. Each test ends with `RAISE EXCEPTION '<NAME>_TESTS_PASSED'`, so it rolls back; any other outcome fails the run.
+Locally 12/12 passed on PostgreSQL 16 (Stage 1 branch; not yet run in CI).
 
 Requirements:
 - An **empty, disposable** PostgreSQL database (CI uses `postgres:17` in `.github/workflows/db-baseline-tests.yml`) and the `PGHOST`/`PGUSER`/`PGDATABASE` variables. Never point it at a real project.
