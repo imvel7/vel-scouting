@@ -8,7 +8,7 @@ Kural: belge ile kod çelişirse kod esas alınır; fark burada not edilir.
 | Katman | Gerçek durum |
 |---|---|
 | Ön yüz | İki statik sayfa: `index.html` (herkese açık, ~310 satır) ve `admin.html` (personel paneli, ~1750 satır). Framework, `package.json`, derleme adımı, TypeScript yok. |
-| İstemci kitaplığı | `@supabase/supabase-js@2`, `esm.sh` üzerinden tarayıcıda yüklenir (sürüm sabitlenmemiş, bütünlük denetimi yok). |
+| İstemci kitaplığı | `@supabase/supabase-js@2.119.0` (Aşama 1'de `@2`'den sabitlendi), `esm.sh` üzerinden tarayıcıda yüklenir; bütünlük (SRI) denetimi yok. |
 | Yapılandırma / ortam değişkeni | Ortam değişkeni **yok**. `SUPABASE_URL` ve `sb_publishable_…` anahtarı iki HTML dosyasında sabit yazılıdır (publishable anahtar istemci için tasarlanmıştır; yetki RLS ile sağlanır). service_role / secret anahtarı repoda ve git geçmişinde bulunmadı. |
 | Arka uç | Yalnızca Supabase Postgres 17 (RLS + SECURITY DEFINER RPC + tetikleyiciler). Edge Function yok. |
 | Kimlik / yetki | Panel e-posta+şifre ile Supabase Auth; roller `public.user_roles` (`admin`, `editor`); RLS ve `private.is_vel_staff()/is_vel_admin()` yardımcıları. |
@@ -41,7 +41,7 @@ Okunan ve yerelde denenen davranış:
 |---|---|---|
 | Repoda/geçmişte service_role, secret anahtar, JWT, bağlantı dizesi yok (ağaç + `-S`/`-G` geçmiş taraması) | — | Temiz |
 | Tek oturumlu rapor yolu tamamlanmamış oturumu kabul ediyor | Orta | **Düzeltildi** (yerel, migration 7) |
-| `esm.sh` üzerinden sürümü sabitlenmemiş (`@2`) ve bütünlük denetimsiz harici betik; ele geçirilirse yönetici oturumuna erişir | Orta (tedarik zinciri) | **Düzeltilmedi**: doğru sabit sürümü bu ortamda ağsız doğrulayamadım; sabitleme/SRI veya self-host önerilir (Aşama 4/5) |
+| `esm.sh` üzerinden sürümü sabitlenmemiş (`@2`) harici betik | Orta (tedarik zinciri) | **Kısmen düzeltildi:** `2.119.0`'a sabitlendi (jsr.io'da ~2 ay önce yayımlı; Node 71/71 ve route-stub'lı tarayıcı yüklemesinde sayfa hatası yok). **SRI eklenmedi:** esm.sh bu ortamdan erişilemedi, doğru hash'i doğrulayamadım; uydurmadım. esm.sh'in iç bağımlılıkları (auth-js vb.) hâlâ semver aralığıyla çözülür; tam tekrarlanabilirlik için self-host önerilir. Gerçek esm.sh yanıtıyla canlı tarayıcı testi yapılmadı. |
 | `player_erasure_log.erased_by` FK'sinde kapsayıcı indeks yok | Düşük | Düzeltilmedi (küçük, yalnızca yönetici yazar; ölçülmüş sorun yok) |
 | Panel `innerHTML` kullanır (50 yer) | Bilgi | Kullanıcı verisi `esc()` ile, bağlantılar `safeVideoUrl()` + `esc()` ile işleniyor; örnekleme yapıldı, tam statik analiz yapılmadı |
 | `set_updated_at` anon'a çalıştırılabilir | Düşük | Eskiden beri, zararsız |
