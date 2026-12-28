@@ -61,3 +61,11 @@ Kritik ve yüksek seviyede doğrulanmış bulgu yoktur (yerel baseline için). C
 - **Aşama 4 (tam arayüz):** derleme sistemi yok; sayfa büyüdükçe bölme ve bağımlılık sabitleme gerekecek.
 - **Aşama 5:** PR #96 merge → canlı migration sırası (7 migration), yedek, gerçek hesap testi sıralaması `KURULUM.md`'de.
 - **Engeller:** canlı DB durumu bilinmiyor; 7 migration canlıda uygulanmadı; yedek doğrulanmadı.
+
+## 6. Kapanış notları (27 Aralık 2026)
+
+**Canlı Supabase — doğrulananlar:** yalnızca `list_projects` meta verisi: iki proje (`vel-scouting`, `vel-scouting-restore-test`), aynı organizasyon, eu-central-1, Postgres 17, ikisi de `ACTIVE_HEALTHY`; ana proje 9 Kasım, restore-test projesi 27 Aralık 2026'da oluşturulmuş. **Doğrulanamayanlar:** plan/ücretli plan bağlantısı, eklentiler, veritabanı boyutu, duraklatma tarihi, migration durumu, şema parmak izi, RLS'nin canlıdaki hali. Bu denetimde canlıda SQL, advisor, migration veya ayar değişikliği yapılmadı.
+
+**Yedek / restore-test:** `imvel7/vel-scouting-backup` bu oturumdan erişilemez (GitHub erişimi etkin değil), bu yüzden yedek workflow'u, çalışma kayıtları ve restore test sonuçları **incelenemedi**. Ana repoda yedek/restore testine dair belge, workflow veya kayıt yok. `vel-scouting-restore-test` projesinin varlığı doğrulandı; restore'un **başarılı olduğuna dair kanıt bulunamadı**, başarılı denmiyor.
+
+**esm.sh:** gerçek esm.sh yanıtıyla test yapılamadı (ağ engelli); SRI eklenmedi.

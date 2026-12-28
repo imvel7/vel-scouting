@@ -8,7 +8,7 @@ Aşağıdaki ifadeler dört ayrı şeyi anlatır ve karıştırılmamalıdır:
 - **Kodda**: depodaki dosyalarda var. Yerel bir dalda commit'lendi, henüz GitHub'a gönderilmedi (`main`'in ucu hâlâ `5d93a74`, oyuncu silme).
 - **Yerel test**: bu geliştirme ortamında çalıştırıldı (PostgreSQL **16**).
 - **CI**: GitHub Actions'ta (PostgreSQL **17**) çalıştı mı? Geliştirmeler henüz GitHub'a gönderilmediği (push edilmediği) için **hayır, henüz çalışmadı**.
-- **Canlı Supabase**: **doğrulanmadı.** Proje en son 15 Aralık 2026'da INACTIVE görünüyordu; bu tarihten sonra canlıya bağlanılmadı, hiçbir migration canlıya uygulanmadı veya uygulandığı doğrulanmadı.
+- **Canlı Supabase**: **veritabanı içeriği ve migration durumu doğrulanmadı.** Hesap meta verisi (27 Aralık 2026, yalnızca proje listesi) ana projenin ve ayrı bir `vel-scouting-restore-test` projesinin `ACTIVE_HEALTHY` olduğunu gösteriyor (plan, boyut, duraklatma tarihi dönmedi). Daha önce, 15 Aralık 2026'da INACTIVE görünüyordu; bu tarihten sonra canlıya bağlanılmadı, hiçbir migration canlıya uygulanmadı veya uygulandığı doğrulanmadı.
 
 ## Çalışan ürün akışı (kodda)
 Personel girişi (Supabase Auth; roller `admin` / `editor`) → oyuncu, kulüp, maç, oyuncu-maç bağlantısı → scouting oturumu (oyuncunun mevkisine uyan rubrikle) →
