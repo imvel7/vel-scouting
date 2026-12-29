@@ -46,7 +46,7 @@ begin
 
   -- save all criteria as not observed with rationale (no scored criterion), then enter review
   for i in 1..v_n loop
-    insert into public.criterion_scores(session_id, rubric_version_id, criterion_id, score, applicability, rationale) values (v_s, v_rv, v_crit[i], null, 'not_observed', 'no opportunity');
+    insert into public.criterion_scores(session_id, rubric_version_id, criterion_id, score, applicability, rationale) values (v_s, v_rv, v_crit[i], null, 'not_observed', 'no opportunity to observe this');
   end loop;
   update public.scouting_sessions set status='in_review' where id=v_s;
   begin update public.scouting_sessions set status='completed', completed_at=now() where id=v_s;

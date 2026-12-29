@@ -21,6 +21,19 @@ declare
   v_snapshot jsonb;
   v_observations jsonb;
   v_observation_counts jsonb;
+  v_rubric jsonb;
+  v_rubric_status text;
+  v_rubric_cats jsonb;
+  v_rubric_crit jsonb;
+  v_sessions jsonb;
+  v_scores jsonb;
+  v_rater jsonb;
+  v_evaluators integer;
+  v_support jsonb;
+  v_limitations jsonb := '[]'::jsonb;
+  v_ne integer;
+  v_na integer;
+  v_weak jsonb;
 begin
   v_user_id := auth.uid();
   if v_user_id is null then raise exception 'Authentication is required to create a scout report.'; end if;
@@ -160,6 +173,66 @@ begin
   from public.observations o
   where o.session_id = any(p_session_ids);
 
+  -- Everything below is read from the database, never from the client-supplied snapshot, so a stored report can be audited
+  -- and recomputed: the rubric as it was (status included), every evaluator's score/N-E/N-A state, and where evaluators differ.
+  select jsonb_build_object('id',rv.id,'version_code',rv.version_code,'position_group',rv.position_group,
+           'methodology_version',rv.methodology_version,'scoring_anchors_version',rv.scoring_anchors_version,'status',rv.status),
+         rv.status
+    into v_rubric, v_rubric_status
+  from public.rubric_versions rv where rv.id = v_rubric_version_id;
+  select coalesce(jsonb_agg(jsonb_build_object('id',c.id,'category_code',c.category_code,'category_name',c.category_name,
+           'category_weight_percent',c.category_weight_percent,'sort_order',c.sort_order) order by c.sort_order,c.id),'[]'::jsonb)
+    into v_rubric_cats from public.rubric_categories c where c.rubric_version_id = v_rubric_version_id;
+  select coalesce(jsonb_agg(jsonb_build_object('id',c.id,'rubric_category_id',c.rubric_category_id,'criterion_code',c.criterion_code,
+           'criterion_name',c.criterion_name,'weight_percent',c.weight_percent,'score_anchors',c.score_anchors,'sort_order',c.sort_order) order by c.sort_order,c.id),'[]'::jsonb)
+    into v_rubric_crit from public.rubric_criteria c where c.rubric_version_id = v_rubric_version_id;
+  select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'match_id',s.match_id,'player_match_id',s.player_match_id,'evaluator_user_id',s.evaluator_user_id,
+           'status',s.status,'completed_at',s.completed_at) order by s.created_at,s.id),'[]'::jsonb),
+         count(distinct s.evaluator_user_id)
+    into v_sessions, v_evaluators
+  from public.scouting_sessions s where s.id = any(p_session_ids) and s.player_id = p_player_id;
+  select coalesce(jsonb_agg(jsonb_build_object('session_id',cs.session_id,'evaluator_user_id',s.evaluator_user_id,'criterion_id',cs.criterion_id,
+           'applicability',cs.applicability,'score',cs.score,'rationale',cs.rationale) order by s.created_at,s.id,cs.criterion_id),'[]'::jsonb),
+         count(*) filter (where cs.applicability = 'not_observed'), count(*) filter (where cs.applicability = 'not_applicable')
+    into v_scores, v_ne, v_na
+  from public.criterion_scores cs join public.scouting_sessions s on s.id = cs.session_id
+  where cs.session_id = any(p_session_ids) and cs.rubric_version_id = v_rubric_version_id;
+  v_rater := private.rater_matrix(p_session_ids);
+
+  -- Source-reported football data (Stage 2) for the same player and matches; kept apart from evaluator observations.
+  select jsonb_build_object(
+    'note','Source-reported data. It is not an observation made by a Vel evaluator, and statistics alone do not prove a technical or tactical quality.',
+    'lineups', coalesce((select jsonb_agg(jsonb_build_object('match_id',l.match_id,'source_key',ds.source_key,'licence_status',ds.licence_status,'is_starter',l.is_starter,
+                 'shirt_number',l.shirt_number,'position',l.position_label,'minutes_played',l.minutes_played,'recorded_at',l.updated_at) order by l.match_id,ds.source_key)
+               from public.lineup_entries l join public.data_sources ds on ds.id = l.source_id
+               where l.player_id = p_player_id and l.match_id in (select s.match_id from public.scouting_sessions s where s.id = any(p_session_ids))),'[]'::jsonb),
+    'events', coalesce((select jsonb_agg(jsonb_build_object('match_id',e.match_id,'source_key',ds.source_key,'event_type',e.event_type,'minute',e.minute,
+                 'as_related_player',(e.related_player_id = p_player_id),'recorded_at',e.created_at) order by e.match_id,e.period,e.minute,e.id)
+               from public.match_events e join public.data_sources ds on ds.id = e.source_id
+               where (e.player_id = p_player_id or e.related_player_id = p_player_id) and e.match_id in (select s.match_id from public.scouting_sessions s where s.id = any(p_session_ids))),'[]'::jsonb))
+    into v_support;
+
+  -- Deterministic, factual limitations only (no generated opinions).
+  if v_rubric_status is distinct from 'active' then v_limitations := v_limitations || jsonb_build_object('code','rubric_not_active','detail',v_rubric_status); end if;
+  if v_match_count < 3 then v_limitations := v_limitations || jsonb_build_object('code','fewer_than_three_matches','detail',v_match_count); end if;
+  if v_evaluators = 1 then v_limitations := v_limitations || jsonb_build_object('code','single_evaluator'); end if;
+  if v_evidence_grade is null then v_limitations := v_limitations || jsonb_build_object('code','evidence_grade_not_assigned');
+  elsif v_evidence_grade = 'C' then v_limitations := v_limitations || jsonb_build_object('code','evidence_grade_c_limited'); end if;
+  if v_general_rating is null then
+    select coalesce(jsonb_agg(m->>'category_name'),'[]'::jsonb) into v_weak from jsonb_array_elements(v_category_metrics) m where not (m->>'eligible')::boolean;
+    v_limitations := v_limitations || jsonb_build_object('code','general_rating_withheld','detail',
+      jsonb_build_object('evidence_grade_ok', coalesce(v_evidence_grade,'') in ('A','B'), 'categories_below_coverage', v_weak));
+  end if;
+  if v_ne > 0 then v_limitations := v_limitations || jsonb_build_object('code','criteria_not_observed','detail',v_ne); end if;
+  if v_na > 0 then v_limitations := v_limitations || jsonb_build_object('code','criteria_not_applicable','detail',v_na); end if;
+  if (v_observation_counts->>'statistical')::int + (v_observation_counts->>'analytical_inference')::int > 0 then
+    v_limitations := v_limitations || jsonb_build_object('code','non_observed_records_present','detail',
+      jsonb_build_object('statistical',v_observation_counts->'statistical','analytical_inference',v_observation_counts->'analytical_inference'));
+  end if;
+  if jsonb_array_length(v_support->'lineups') = 0 and jsonb_array_length(v_support->'events') = 0 then
+    v_limitations := v_limitations || jsonb_build_object('code','no_source_reported_match_data');
+  end if;
+
   v_snapshot := coalesce(p_snapshot,'{}'::jsonb) || jsonb_build_object(
     'player_id',p_player_id,'report_date',p_report_date,'methodology_version',p_methodology_version,
     'rubric_version_id',v_rubric_version_id,'evidence_grade',v_evidence_grade,
@@ -167,7 +240,12 @@ begin
     'general_rating',v_general_rating,'general_rating_eligible',v_general_rating is not null,
     'category_metrics',v_category_metrics,'session_ids',to_jsonb(p_session_ids),
     'main_role_evidence',p_main_role_evidence,'report_status','draft','created_by',v_user_id,
-    'observations',v_observations,'observation_type_counts',v_observation_counts
+    'observations',v_observations,'observation_type_counts',v_observation_counts,
+    'snapshot_schema_version',2,'rubric',v_rubric,'rubric_categories',v_rubric_cats,'rubric_criteria',v_rubric_crit,
+    'sessions',v_sessions,'criterion_scores',v_scores,'rater_comparison',v_rater,'distinct_evaluators',v_evaluators,
+    'reliability_evidence',jsonb_build_object('distinct_evaluators',v_evaluators,'status',
+       case when v_evaluators < 2 then 'single_evaluator' when v_evaluators = 2 then 'two_evaluators_operational_rehearsal_only' else 'three_or_more_evaluators_no_statistic_computed' end),
+    'supporting_data',v_support,'limitations',v_limitations
   );
 
   perform set_config('vel.report_rpc', 'on', true);

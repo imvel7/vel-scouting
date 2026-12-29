@@ -32,7 +32,7 @@ begin
   exception when others then failed := failed || 'same_status_edit: '||sqlerrm||' ; '; end;
 
   for i in 1..v_n loop
-    insert into public.criterion_scores(session_id, rubric_version_id, criterion_id, score, applicability, rationale) values (v_s, v_rv, v_crit[i], null, 'not_observed', 'no opportunity');
+    insert into public.criterion_scores(session_id, rubric_version_id, criterion_id, score, applicability, rationale) values (v_s, v_rv, v_crit[i], null, 'not_observed', 'no opportunity to observe this');
   end loop;
   begin update public.scouting_sessions set status='in_review' where id=v_s; results := results || 'draft_to_review_ok:ok ';
   exception when others then failed := failed || 'draft_to_review: '||sqlerrm||' ; '; end;
