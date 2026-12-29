@@ -51,10 +51,39 @@ Katman (A–D), Vel Scout'un kendi değerlendirmesidir; sağlayıcı iddiası de
 
 `data_sources` kaydı bu bilgileri taşır ve CHECK ile "genel gösterim yalnızca yeniden yayın açıkça `yes` ise" kuralını zorlar. Kayıt tohumu: `supabase/seeds/020_data_sources_registry.sql`. Ücretli bir hizmet ücretsiz gösterilmez; erişimi olmayan kaynak `not_connected` kalır ve veri üretilmez.
 
-## 6. Mevcut sınırlar (dürüst durum)
-- Veri kapsamı şu an: StatsBomb'un açık örneği. "Tüm ülkeler/ligler" hedefi altyapı olarak mümkündür (genişletilebilir adapter + model), **veri olarak karşılanmış değildir**.
-- Kanonik satırlar sonradan kaynak değerleriyle **güncellenmez**; güncel değerler `source_field_values`'ta durur. Kanonik satıra terfi (promote) akışı yapılmadı.
-- Oyuncu birleştirme aracı, `countries` tohumu (ülke kodları), federasyon verisi, zamanlanmış çalıştırma (cron/Actions zamanlayıcı) ve sezonluk özet istatistik yapılmadı.
-- StatsBomb olay dosyaları hazır istatistik içermez; olay sayarak istatistik üretmek "türetilmiş" olurdu, bu yüzden `player_match_stats` bu kaynakta boştur. Oynama süresi hesaplanmadı.
-- Maç tarihi yalnızca gün olarak alınır (kaynaktaki saat dilimi bilinmiyor).
-- Canlı Supabase'e uygulanmadı; gerçek hesapla RLS testi yapılmadı.
+## 6. Durum ayrımı: çalışan / yalnızca mimari hazır / eksik
+Kanıt sütunu: **CI** = GitHub Actions'ta çalıştı, **Yerel** = yalnızca yerel PostgreSQL 16 testi, **—** = kanıt yok.
+
+| Alan | Gerçekten çalışan | Yalnızca mimari olarak hazır | Eksik (yapılmadı) |
+|---|---|---|---|
+| Veri modeli, RLS | Tablolar, kısıtlar, RLS, yetkiler (**CI**: 13/13 SQL testi) | — | Gerçek Supabase hesabıyla RLS testi, canlıya uygulama |
+| Oyuncu kimliği | Kaynak kimliği→oyuncu bağlantısı; ad+doğum tarihi tam eşleşmede `auto_exact`; belirsizde yeni `draft` oyuncu + `pending` aday; personel bağlantıyı `manual_confirmed`/`rejected` işaretleyebilir ve adayı `same_person`/`different_person` olarak karara bağlayabilir (**CI**) | — | **Birleştirme akışı yok:** `same_person` kararı hiçbir şeyi birleştirmez, yalnızca karar kaydıdır. Çift oyuncu satırı elle çözülmek zorundadır. `rejected` bağlantı, aynı dış kimliğin otomatik yeniden bağlanmasını engeller (benzersiz kısıt; içe aktarma o kaydı hata olarak loglar, sessizce geçmez) |
+| Kaynak değeri → kanonik profil | Kaynak değerleri kaynak/zamanla saklanır, çelişki kaydı açılır (**CI**) | Aşağıdaki tasarım (7. bölüm) | **Aktarım akışı yok:** hiçbir kaynak değeri `players`, `clubs`, `matches` sütunlarına otomatik veya elle aktarılmıyor (yalnızca kayıt ilk oluşurken ad/skor vb. yazılır) |
+| Veri güncelleme | Aynı yükün tekrar yüklenmesi satır eklemez; değişen kadro/istatistik güncellenir ve `updated` sayılır (**CI**: 321 → ikinci çalıştırmada 321 `unchanged`; güncelleme yolu **Yerel/SQL testi**) | `ingestion_runs.status`, `connected_scheduled` durumu | **Zamanlanmış çalıştırma yok** (cron/Actions `schedule`, hedef veritabanı sırrı, bildirim yok). Canlı veritabanına yükleme yapılmadı. Kanonik satırlar kaynak değişince güncellenmez |
+| Hata yönetimi | Kayıt bazlı izolasyon, `partial`/`failed` çalışma kaydı, sınırlı yeniden deneme (**CI**: birim + SQL) | — | Uyarı/izleme paneli, otomatik yeniden çalıştırma |
+| Kaynak entegrasyonları | **StatsBomb Open Data**: gerçek dosyalar → PostgreSQL 17 test veritabanı (**CI**) | `data_sources` kayıtları (Afriskaut, Openplay) | Afriskaut DB adapter'ı; federasyon/lig/kulüp siteleri, FIFA/UEFA, lisanslı API'ler (erişim/izin/anahtar yok) |
+| İstatistikler | Tablolar ve "yalnızca sağlayıcı bildirimi" kuralı (**CI**) | `player_match_stats`, `team_match_stats` | StatsBomb için veri yok (olay sayarak üretmek türetme olurdu); başka sağlayıcı bağlı değil |
+| Kariyer geçmişi | — | `player_team_history` + `team_history` bölümü | Bunu dolduran gerçek kaynak yok |
+| Ülke/federasyon | — | `countries`, `federations` tabloları | Tohum veri/kaynak yok; `country_id` şu an boş kalır |
+
+### StatsBomb kanıtı ve sınırı (korunmuştur)
+- **Kanıt (CI, PR #98):** 2022 Dünya Kupası'ndan 3 gerçek maç: 321 kayıt oluştu, 0 reddedildi; ikinci çalıştırmada 321 kayıt `unchanged`; gol olayları listelenen skoru yeniden üretti; oyuncular `draft`; `players.date_of_birth` boş.
+- **Kanıtlanmayan:** ağ kesintisi gerçek ortamda denenmedi (yeniden deneme yalnızca birim testinde sahte hatalarla sınandı); CI'daki "kaynak hatası" adımı bulunmayan maç kimliğiyle `failed` kaydı yazmayı sınar; büyük hacim, çok sezon ve diğer yarışmalar denenmedi.
+- **Lisans:** araştırma/analitik amaçlı açık veri, atıf gerekir; Vel Scout için ticari lisans yok; herkese gösterim ve yeniden yayın kapalı (`public_display_allowed=false`).
+
+## 7. Kaynak değerinin kanonik profile aktarımı (TASARIM — uygulanmadı)
+Amaç: hiçbir değer kaynağından kopmadan ve çelişkiyi örtmeden `players` gibi kanonik tabloya geçsin.
+1. **Yalnızca yönetici** çağırabilen bir fonksiyon (ör. `promote_source_value(entity_type, entity_id, field_name, source_field_value_id)`); `anon`/editor çağıramaz.
+2. Alan **beyaz liste**siyle sınırlı (ad, uyruk, ana mevki, ayak, boy). Doğum tarihi için ayrıca doğrulama düzeyi ve (reşit olmayan oyuncuda) gizlilik incelemesi şartı.
+3. Alanın **açık çelişkisi** varsa önce çelişki çözülmeli; çözümde hangi kaynak değerinin seçildiği kaydedilir.
+4. Yazılan değer, seçilen `source_field_values` satırına bağlı bir **denetim kaydıyla** (kim, ne zaman, eski değer, yeni değer) tutulur; geri alınabilir.
+5. `players` üzerindeki mevcut korumalar (durum geçişi, silme, yayın) olduğu gibi çalışır; terfi yayın durumunu değiştirmez.
+Bu akış Aşama 3'ün raporlama temeli için gereklidir ama bu PR'da **yoktur**; başka bir onaylı adımda ayrıca yapılmalıdır.
+
+## 8. Diğer sınırlar
+- Veri kapsamı: şu an yalnızca StatsBomb'un açık örneği. "Tüm ülkeler/ligler" hedefi altyapı olarak mümkündür, **veri olarak karşılanmamıştır**.
+- Oynama süresi hesaplanmadı; maç tarihi yalnızca gün olarak alınır (kaynakta saat dilimi yok).
+- Canlı Supabase'e uygulanmadı.
+
+## 9. İnceleme düzeltmesi (29 Aralık)
+Son kontrolde bir **kritik hata** bulundu ve düzeltildi: `players` üzerindeki silme tetikleyici fonksiyonu yetkisiz çalıştığı için personelin (editor) oyuncu silmesi `permission denied for table source_ingest_suppressions` ile başarısız oluyordu (Aşama 1 şemasında çalışıyordu). Fonksiyon `SECURITY DEFINER` yapıldı, regresyon testi eklendi (fonksiyondan `SECURITY DEFINER` kaldırılınca test başarısız olur — doğrulandı).

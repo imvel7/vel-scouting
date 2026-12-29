@@ -158,6 +158,21 @@ begin
   update public.data_sources set reliability_tier = 'B' where id = v_b;
   if (select reliability_tier from public.data_sources where id = v_b) = 'B' then results := results || 'admin_edits_sources:ok '; else failed := failed || 'admin_edit ; '; end if;
 
+  -- regression guard: staff (editor) can still delete a player directly; the deletion is remembered for ingestion
+  select id into v_p from public.players where full_name = 'Bo Test' limit 1;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_editor, 'role','authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', v_editor::text, true);
+  execute 'set local role authenticated';
+  begin
+    delete from public.players where id = v_p;
+    execute 'reset role';
+    if not exists (select 1 from public.players where id = v_p) and exists (select 1 from public.source_ingest_suppressions where external_id in ('p3','b-88')) then results := results || 'editor_delete_player_still_works:ok ';
+    else failed := failed || 'editor_delete_not_remembered ; '; end if;
+  exception when others then execute 'reset role'; failed := failed || 'editor_delete_player_broken: '||sqlerrm||' ; '; end;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role','authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', v_admin::text, true);
+  execute 'set local role authenticated';
+
   -- erasure: links/values disappear and the source cannot silently bring the person back
   perform public.erase_player(v_exist, 'Ömer Çelik');
   execute 'reset role';

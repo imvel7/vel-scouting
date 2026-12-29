@@ -549,6 +549,7 @@ end $$;
 -- Erasure safety: when a player row is deleted (erase_player or any other delete) the source ids that pointed to it are
 -- remembered here (ids only, no personal data), so the next import from that source does not silently recreate the person.
 -- An admin can delete a row to allow the record to be imported again.
+-- The trigger function is SECURITY DEFINER because staff (editors) may delete players directly and have no access to this table.
 create table public.source_ingest_suppressions (
   id uuid primary key default gen_random_uuid(),
   source_id uuid not null references public.data_sources(id) on delete cascade,
@@ -568,6 +569,7 @@ create policy vel_admin_delete_source_ingest_suppressions on public.source_inges
 create or replace function private.remember_deleted_player_links()
  returns trigger
  language plpgsql
+ security definer
  set search_path to ''
 as $function$
 begin
