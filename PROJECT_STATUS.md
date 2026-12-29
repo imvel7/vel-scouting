@@ -26,11 +26,12 @@ Migration'lar bu sırayla uygulanmalıdır (altıncısı regresyon sonrası ekle
 6. `20261226190000_enforce_session_rubric_position.sql` – (26 Aralık, regresyon sonrası) Scouting oturumunda rubrik–mevki eşleşmesi veritabanında zorunlu: yalnızca `centre_back` ↔ `CB`; kayıtsız mevki ve eşleşmesiz grup reddedilir. Mevcut oturumlar değişmedi. Panel aynı kuralı uygular.
 7. `20261227120000_require_completed_sessions_for_reports.sql` – (27 Aralık, Aşama 1 denetimi; yerel dal `stage1/hardening`, PR #96'nın parçası değil) `create_scout_report_bundle()` taslak/incelemedeki oturumları reddeder (22023); önceden yalnızca çoklu maç yolu bunu zorunlu kılıyordu. Yerelde test edildi, CI'da henüz çalışmadı, canlıya uygulanmadı.
 8–9. `20261228090000_football_data_foundation.sql` ve `20261228100000_football_match_data_and_ingestion.sql` – (28 Aralık, Aşama 2; dal `stage2/football-data-infra`) futbol veri altyapısı: kaynak/lisans kaydı, içe aktarma, kimlik eşleştirme, çelişki kayıtları, kadro/olay/istatistik tabloları. Ayrıntı: `architecture/FOOTBALL_DATA_ARCHITECTURE_v1.0.md`. Yerelde test edildi; canlıya uygulanmadı.
+10. `20261229090000_scoring_engine_integrity.sql` – (29 Aralık, Aşama 3; dal `stage3/scoring-reporting-engine`) puanlama ve rapor motoru bütünlüğü. Ayrıntı: `architecture/STAGE3_SCORING_REPORTING_v1.0.md`. Yerelde test edildi; canlıya uygulanmadı.
 
 Belge çalışması: `README.md`, `KURULUM.md`, `ROADMAP.md` (§0, §45) güncellendi; bu belge ve `supabase/baseline/README.md` de şimdi güncellendi.
 
 ## Testler ve CI (bu ortamda ne çalıştı, ne çalışmadı)
-- **Yerel, PostgreSQL 16:** `scripts/replay_baseline.sh` baseline'ı boş veritabanına kurup 13 geri alınan SQL testini çalıştırır: **13/13 geçti** (12. ve 13. test Aşama 1 ve Aşama 2 dallarında; `main` ve PR #96'da 11 test vardır).
+- **Yerel, PostgreSQL 16:** `scripts/replay_baseline.sh` baseline'ı boş veritabanına kurup 14 geri alınan SQL testini çalıştırır: **14/14 geçti** (12., 13. ve 14. test Aşama 1, 2 ve 3 dallarında; `main` ve PR #96'da 11 test vardır).
 - **Yerel, Node 22 sahte Supabase istemcisiyle:** `node --test tests/*.test.mjs` **71/71 geçti** (eskiden 29'du). Bunlar gerçek veritabanına bağlanmaz.
 - **Tarayıcı:** yönetim paneli ve herkese açık sayfa, Supabase'in yerine konan sahte bir istemciyle Playwright'ta denendi; gerçek Supabase ile tarayıcı denemesi **yapılmadı**.
 - **CI (PostgreSQL 17):** `db-baseline-tests.yml`, `admin-ui-tests.yml`, `public-site-privacy.yml` workflow'ları tanımlı; yeni testler dahil **henüz çalışmadı**. Yerel PostgreSQL 16 sonucu CI sonucu yerine geçmez.

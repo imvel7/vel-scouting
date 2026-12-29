@@ -50,6 +50,7 @@ to an existing database, are:
 | 7 | `20261227120000_require_completed_sessions_for_reports.sql` | `create_scout_report_bundle()` rejects sessions that are not `completed`/`locked` (22023); same rule the multi-match wrapper already had. Needs 5. | `07_report_functions` | `report_session_status_test.sql` |
 | 8 | `20261228090000_football_data_foundation.sql` | 14 new tables (countries, federations, data sources/licences, ingestion log, identity links, source field values, conflicts, ...) and one view; all RLS, staff read only. Additive. | `08_football_data` | `football_data_ingestion_test.sql` |
 | 9 | `20261228100000_football_match_data_and_ingestion.sql` | lineups, match events, provider stats, team history, suppression table + `players` delete trigger, `private.ingest_batch()`. Needs 8. | `08_football_data` | same test |
+| 10 | `20261229090000_scoring_engine_integrity.sql` | (Stage 3) duplicate-evaluator guard; rubric structure immutable once used or non-draft, status forward-only and admin-only; `private.rater_matrix()` + `public.session_rater_comparison()` (differences only, no statistic); N/E and N/A reasons >= 20 characters at completion; `create_scout_report_bundle()` builds snapshot v2 (rubric, anchors, every evaluator's scores, comparison, limitations, source-reported data) on the server. Needs 5, 7, 8. | `04_functions`, `07_report_functions`, `09_scoring_engine` | `scoring_report_engine_test.sql` |
 
 Migrations 3 and 5 recreate the function from 2, so the order matters. Migration 2 alone does not satisfy `public_report_basis_test.sql` (the test reads `rubric_status`).
 Report versions written before migration 5 are not back-filled and show as "not recorded".
@@ -67,9 +68,9 @@ Report versions written before migration 5 are not back-filled and show as "not 
 ## Tests and test environment
 
 `scripts/replay_baseline.sh` loads `supabase/baseline/0*.sql` (including the CI-only stubs), then `supabase/tests/ci_fixture.sql` (a tiny pilot rubric used only by the tests; never applied to a live database), then runs
-13 rolled-back tests in this order: `report_creation_guard`, `report_history_protection`, `report_status_authorization`, `session_completion_rules`, `session_transition_rules`,
-`player_erasure`, `player_profile_status`, `public_report_basis`, `observation_information_type`, `report_observation_types`, `session_rubric_position`, `report_session_status`, `football_data_ingestion`. Each test ends with `RAISE EXCEPTION '<NAME>_TESTS_PASSED'`, so it rolls back; any other outcome fails the run.
-Locally 13/13 passed on PostgreSQL 16 (Stage 2 branch; not yet run in CI at the time of writing). Baseline file `08_football_data.sql` is the two Stage 2 migrations concatenated; replaying 01-07 and then the two migrations gives an identical schema fingerprint.
+14 rolled-back tests in this order: `report_creation_guard`, `report_history_protection`, `report_status_authorization`, `session_completion_rules`, `session_transition_rules`,
+`player_erasure`, `player_profile_status`, `public_report_basis`, `observation_information_type`, `report_observation_types`, `session_rubric_position`, `report_session_status`, `football_data_ingestion`, `scoring_report_engine`. Each test ends with `RAISE EXCEPTION '<NAME>_TESTS_PASSED'`, so it rolls back; any other outcome fails the run.
+Locally 14/14 passed on PostgreSQL 16 (Stage 3 branch; CI result is reported in the PR, not here). Baseline file `08_football_data.sql` is the two Stage 2 migrations concatenated; replaying 01-07 and then the two migrations gives an identical schema fingerprint.
 
 Requirements:
 - An **empty, disposable** PostgreSQL database (CI uses `postgres:17` in `.github/workflows/db-baseline-tests.yml`) and the `PGHOST`/`PGUSER`/`PGDATABASE` variables. Never point it at a real project.
@@ -81,3 +82,5 @@ Requirements:
 ## Rule for new migrations
 
 Every new migration must also update the baseline (and, if needed, the replay script and tests), or the fingerprint comparison with the live database will show drift.
+
+Stage 3: baseline `09_scoring_engine.sql` (guards and rater functions) plus changed `04_functions` and `07_report_functions`; replaying 01-08 + migration 10 gives an identical schema, function (incl. ACL) and trigger fingerprint to baseline 01-09 (checked locally, PostgreSQL 16).
