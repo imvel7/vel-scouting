@@ -118,10 +118,11 @@ async function newPage(viewport, { token, sub } = {}) {
   }
   return { ctx, page, log };
 }
+async function section(name, fn) { try { await fn(); } catch (e) { check(`${name}: finished without an exception`, false, e.stack || e.message); } }
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
 // --- public site, anonymous visitor, desktop and mobile
-for (const [label, vp] of [['desktop', { width: 1280, height: 900 }], ['mobile 390px', { width: 390, height: 800 }]]) {
+for (const [label, vp] of [['desktop', { width: 1280, height: 900 }], ['mobile 390px', { width: 390, height: 800 }]]) await section('public ' + label, async () => {
   const { ctx, page, log } = await newPage(vp);
   await page.goto('http://localhost:8770/index.html');
   await page.waitForSelector('.player-card', { timeout: 30000 }).catch(() => {});
@@ -129,6 +130,7 @@ for (const [label, vp] of [['desktop', { width: 1280, height: 900 }], ['mobile 3
   check(`public (${label}): real supabase-js from esm.sh loaded and lists exactly the published players`, JSON.stringify(names.sort()) === JSON.stringify(['Entegrasyon Oyuncu', 'Entegrasyon Raporsuz']), JSON.stringify({ names, errors: log.errors, bad: log.bad }));
   check(`public (${label}): no request asked for date_of_birth`, !log.requests.some((u) => /date_of_birth|birth/.test(u)), log.requests.join('\n'));
   check(`public (${label}): no horizontal overflow`, await noOverflow(page));
+  await page.evaluate(() => { document.getElementById('filters').open = true; });
   await page.fill('#search', 'raporsuz'); check(`public (${label}): search narrows results`, (await page.locator('.player-card').count()) === 1);
   await page.click('#filter-reset');
   await page.selectOption('#f-assess', 'with_report'); check(`public (${label}): "has report" filter`, (await page.locator('.player-card').count()) === 1);
@@ -136,22 +138,22 @@ for (const [label, vp] of [['desktop', { width: 1280, height: 900 }], ['mobile 3
   const href = await page.locator('.player-card', { hasText: 'Entegrasyon Oyuncu' }).locator('a').getAttribute('href');
   await page.goto('http://localhost:8770/index.html' + href); await page.waitForSelector('#profile-title', { timeout: 15000 }).catch(() => {});
   const txt = await page.locator('#player-view').innerText();
-  check(`public (${label}): profile shows the real published report`, /Cover Defender/.test(txt) && /Entegrasyon genel değerlendirme/.test(txt) && /Kanıt B/.test(txt) && /Pilot aşamasındaki metodoloji/.test(txt), txt.slice(0, 400));
+  check(`public (${label}): profile shows the real published report`, /cover defender/i.test(txt) && /entegrasyon genel değerlendirme/i.test(txt) && /kanıt b/i.test(txt) && /pilot aşamasındaki metodoloji/i.test(txt), txt.slice(0, 400));
   check(`public (${label}): profile never shows birth date or draft data`, !/2010|doğum|Taslak/i.test(txt), txt.slice(0, 400));
   check(`public (${label}): profile has no horizontal overflow`, await noOverflow(page));
   check(`public (${label}): no page errors`, log.errors.length === 0, log.errors.join('|'));
   await ctx.close();
-}
+});
 // --- public site opened in a browser that holds a staff session: it must still act as the anonymous role
-{
+await section('public with staff session', async () => {
   const adminToken = mint(ID.admin);
   const { ctx, page, log } = await newPage({ width: 1280, height: 900 }, { token: adminToken, sub: ID.admin });
   await page.goto('http://localhost:8770/index.html'); await page.waitForSelector('.player-card', { timeout: 30000 }).catch(() => {});
   check('public page ignores a stored staff session (anonymous role only)', !log.auths.includes(adminToken) && (await page.locator('.player-card').count()) === 2, JSON.stringify({ n: await page.locator('.player-card').count() }));
   await ctx.close();
-}
+});
 // --- staff panel as admin
-{
+await section('admin panel', async () => {
   const { ctx, page, log } = await newPage({ width: 1280, height: 900 }, { token: mint(ID.admin), sub: ID.admin });
   await page.goto('http://localhost:8770/admin.html');
   await page.waitForFunction(() => !document.getElementById('dashboard').classList.contains('hidden'), null, { timeout: 30000 }).catch(() => {});
@@ -161,7 +163,7 @@ for (const [label, vp] of [['desktop', { width: 1280, height: 900 }], ['mobile 3
   check('admin panel: reports list shows the seeded report', (await page.locator('#reports-body').innerText()).includes('Entegrasyon Oyuncu'));
   await page.click('button[data-report-action="detail"]'); await page.waitForTimeout(1500);
   const det = await page.locator('#report-detail').innerText();
-  check('admin panel: report detail shows N/E, per-evaluator rows and the pilot rubric', /N\/E — Gözlenemedi/.test(det) && /pilot/.test(det) && /kamera açısı bu aksiyonu göstermiyor/.test(det), det.slice(0, 500));
+  check('admin panel: report detail shows N/E, per-evaluator rows and the pilot rubric', /N\/E — Gözlenemedi/i.test(det) && /pilot/i.test(det) && /kamera açısı bu aksiyonu göstermiyor/i.test(det), det.slice(0, 500));
   check('admin panel: conflict and ingestion screens show seeded rows', (await page.locator('#conflicts-body tr').count()) >= 1 && (await page.locator('#runs-body').innerText()).includes('Entegrasyon Kaynak'));
   await page.click('button[data-conflict]'); await page.waitForTimeout(1200);
   check('admin panel: conflict shows both source values', /185/.test(await page.locator('#conflict-detail').innerText()) && /188/.test(await page.locator('#conflict-detail').innerText()));
@@ -174,9 +176,9 @@ for (const [label, vp] of [['desktop', { width: 1280, height: 900 }], ['mobile 3
   check('admin panel: no failed API calls and no page errors during the admin flow', log.bad.length === 0 && log.errors.length === 0, JSON.stringify({ bad: log.bad, errors: log.errors }));
   check('admin panel: no horizontal overflow (desktop)', await noOverflow(page));
   await ctx.close();
-}
+});
 // --- staff panel as editor (mobile): role panel hidden; as a user with no role: no access
-{
+await section('editor panel', async () => {
   const { ctx, page, log } = await newPage({ width: 390, height: 800 }, { token: mint(ID.editor), sub: ID.editor });
   await page.goto('http://localhost:8770/admin.html');
   await page.waitForFunction(() => !document.getElementById('dashboard').classList.contains('hidden'), null, { timeout: 30000 }).catch(() => {});
@@ -184,13 +186,13 @@ for (const [label, vp] of [['desktop', { width: 1280, height: 900 }], ['mobile 3
   check('editor panel (mobile): dashboard opens, role management hidden', (await page.locator('#dashboard').evaluate((e) => !e.classList.contains('hidden'))) && (await page.locator('#roles-panel').evaluate((e) => e.classList.contains('hidden'))));
   check('editor panel (mobile): no horizontal overflow', await noOverflow(page));
   await ctx.close();
-}
-{
+});
+await section('no-role user', async () => {
   const { ctx, page } = await newPage({ width: 390, height: 800 }, { token: mint(ID.plain), sub: ID.plain });
   await page.goto('http://localhost:8770/admin.html'); await page.waitForTimeout(3500);
   check('user without a role: dashboard stays closed', await page.locator('#dashboard').evaluate((e) => e.classList.contains('hidden')));
   await ctx.close();
-}
+});
 
 await browser.close(); static_.close();
 console.log(`\n${results.length - failed}/${results.length} checks passed`);
