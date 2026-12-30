@@ -55,9 +55,9 @@ test('public wording: inference is never presented as observation or certainty; 
   assert.match(t['İstatistik verisi'], /doğrudan gözlemin yerine geçmez/);
   assert.match(t['Doğrudan gözlem'], /temel kanıt/);
 });
-test('public page wiring: types block in the modal, missing-data text, no raw observation fields requested', () => {
+test('public page wiring: types block on the report card, missing-data text, no raw observation fields requested', () => {
   assert.match(site, /id="observation-types"/);
-  assert.ok(site.includes('</dl>${typeRowsHtml}<p class="basis-note">'), 'type rows are rendered inside the basis block');
+  assert.ok(site.includes('${dl(reportBasisRows(report, basis))}${typeRowsHtml}<p class="basis-note">'), 'type rows are rendered inside the basis block');
   assert.match(site, /kayıt türleri ayrı tutulmamıştır/);
   assert.doesNotMatch(site, /\.from\('(observations|report_versions)'\)/);
   assert.doesNotMatch(site, /situation|private_notes/);

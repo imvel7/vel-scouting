@@ -70,9 +70,9 @@ test('rubric status: unknown or missing status is never invented', () => {
   }
   assert.equal(rows({}, { rubric_status: 'pilot' })['Metodoloji durumu (güncel kayıt)'], 'Pilot aşamasında');
 });
-test('rubric status wiring: notice in the modal, tag on the card', () => {
+test('rubric status wiring: notice on the report card, tag on the player card', () => {
   assert.match(html, /id="rubric-notice"/);
-  assert.match(html, /noticeHtml \+ blocks\.map/);
+  assert.match(html, /\$\{noticeHtml\}/);
   assert.match(html, /rubricStatusInfo\(basisByReport\.get\(report\.id\)\)\?\.cardTag/);
 });
 
