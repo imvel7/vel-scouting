@@ -67,7 +67,7 @@ Report versions written before migration 5 are not back-filled and show as "not 
 
 ## Tests and test environment
 
-`scripts/replay_baseline.sh` loads `supabase/baseline/0*.sql` (including the CI-only stubs), then `supabase/tests/ci_fixture.sql` (a tiny pilot rubric used only by the tests; never applied to a live database), then runs
+`scripts/replay_baseline.sh` loads `supabase/baseline/NN_*.sql` (including the CI-only stubs), then `supabase/tests/ci_fixture.sql` (a tiny pilot rubric used only by the tests; never applied to a live database), then runs
 14 rolled-back tests in this order: `report_creation_guard`, `report_history_protection`, `report_status_authorization`, `session_completion_rules`, `session_transition_rules`,
 `player_erasure`, `player_profile_status`, `public_report_basis`, `observation_information_type`, `report_observation_types`, `session_rubric_position`, `report_session_status`, `football_data_ingestion`, `scoring_report_engine`. Each test ends with `RAISE EXCEPTION '<NAME>_TESTS_PASSED'`, so it rolls back; any other outcome fails the run.
 Locally 14/14 passed on PostgreSQL 16 (Stage 3 branch; CI result is reported in the PR, not here). Baseline file `08_football_data.sql` is the two Stage 2 migrations concatenated; replaying 01-07 and then the two migrations gives an identical schema fingerprint.

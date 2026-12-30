@@ -20,9 +20,9 @@ alter table public.video_rights_assessments enable row level security;
 alter table public.video_sources enable row level security;
 alter table public.videos enable row level security;
 
-create policy vel_public_read_linked_clubs on public.clubs as PERMISSIVE for SELECT to anon, authenticated using ((EXISTS ( SELECT 1 FROM players p WHERE ((p.current_club_id = clubs.id) AND (p.profile_status = 'published'::text)))));
-create policy vel_public_read_published_players on public.players as PERMISSIVE for SELECT to anon, authenticated using ((profile_status = 'published'::text));
-create policy vel_public_read_published_reports on public.scout_reports as PERMISSIVE for SELECT to anon, authenticated using (((report_status = 'published'::text) AND (EXISTS ( SELECT 1 FROM players p WHERE ((p.id = scout_reports.player_id) AND (p.profile_status = 'published'::text))))));
+create policy vel_public_read_linked_clubs on public.clubs as PERMISSIVE for SELECT to anon using ((EXISTS ( SELECT 1 FROM players p WHERE ((p.current_club_id = clubs.id) AND (p.profile_status = 'published'::text)))));
+create policy vel_public_read_published_players on public.players as PERMISSIVE for SELECT to anon using ((profile_status = 'published'::text));
+create policy vel_public_read_published_reports on public.scout_reports as PERMISSIVE for SELECT to anon using (((report_status = 'published'::text) AND (EXISTS ( SELECT 1 FROM players p WHERE ((p.id = scout_reports.player_id) AND (p.profile_status = 'published'::text))))));
 create policy vel_admin_manage_roles on public.user_roles as PERMISSIVE for ALL to authenticated using (( SELECT private.is_vel_admin() AS is_vel_admin)) with check (( SELECT private.is_vel_admin() AS is_vel_admin));
 create policy vel_user_read_own_role on public.user_roles as PERMISSIVE for SELECT to authenticated using ((user_id = ( SELECT auth.uid() AS uid)));
 create policy vel_staff_insert_video_rights_assessments on public.video_rights_assessments as PERMISSIVE for INSERT to authenticated with check ((( SELECT private.is_vel_staff() AS is_vel_staff) AND ((checked_by IS NULL) OR (checked_by = ( SELECT auth.uid() AS uid)))));

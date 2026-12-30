@@ -53,3 +53,8 @@ test('no raw data, database dumps or media files are tracked', () => {
   const bad = tracked.filter(f => /\.(csv|tsv|jsonl|json|parquet|xlsx?|zip|gz|tar|7z|sqlite3?|db|dump|mp4|mkv|avi|mov|webm|mp3|wav)$/i.test(f));
   assert.deepEqual(bad, [], `tracked data/media files: ${bad.join(', ')}`);
 });
+
+test('the public page never persists or reuses a signed-in session (always the anonymous role)', () => {
+  assert.match(index, /createClient\(SUPABASE_URL, SUPABASE_PUBLIC_KEY, \{ auth: \{ persistSession: false, autoRefreshToken: false, detectSessionInUrl: false \} \}\)/);
+  assert.doesNotMatch(index, /signInWith|auth\.getSession|auth\.getUser/);
+});

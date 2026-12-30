@@ -470,7 +470,8 @@
         grid.innerHTML = '<div class="empty">Veri bağlantısı yapılandırılmamış.</div>'; return;
       }
       try {
-        const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+        // The public page always acts as the anonymous role: it never stores or reuses a staff session.
+        const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
         const [playersResult, reportsResult] = await Promise.all([
           supabase.from('players').select('id, full_name, nationality, main_position, secondary_position, preferred_foot, height_cm, updated_at, clubs(name, country, city)').eq('profile_status','published').order('full_name'),
           supabase.from('scout_reports').select('id, player_id, report_date, methodology_version, evidence_grade, general_rating, main_role, alternative_roles, strengths, development_areas, final_verdict').eq('report_status','published').order('report_date', {ascending:false})
