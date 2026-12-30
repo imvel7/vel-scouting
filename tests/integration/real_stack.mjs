@@ -19,7 +19,7 @@ function mint(sub) {
   return `${head}.${body}.${crypto.createHmac('sha256', SECRET).update(`${head}.${body}`).digest('base64url')}`;
 }
 const results = []; let failed = 0;
-function check(name, ok, detail = '') { results.push({ name, ok: !!ok }); if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' :: ' + String(detail).slice(0, 400)}`); }
+function check(name, ok, detail = '') { results.push({ name, ok: !!ok }); if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' :: ' + JSON.stringify(String(detail).slice(0, 1800))}`); }
 
 async function api(method, p, { token, body, prefer } = {}) {
   const headers = { 'content-type': 'application/json' };
@@ -162,6 +162,7 @@ await section('admin panel', async () => {
   check('admin panel: role panel visible to admin', await page.locator('#roles-panel').evaluate((e) => !e.classList.contains('hidden')));
   check('admin panel: reports list shows the seeded report', (await page.locator('#reports-body').innerText()).includes('Entegrasyon Oyuncu'));
   await page.click('button[data-report-action="detail"]'); await page.waitForTimeout(1500);
+  for (const sm of await page.locator('#report-detail details summary').all()) await sm.click();
   const det = await page.locator('#report-detail').innerText();
   check('admin panel: report detail shows N/E, per-evaluator rows and the pilot rubric', /N\/E — Gözlenemedi/i.test(det) && /pilot/i.test(det) && /kamera açısı bu aksiyonu göstermiyor/i.test(det), det.slice(0, 500));
   check('admin panel: conflict and ingestion screens show seeded rows', (await page.locator('#conflicts-body tr').count()) >= 1 && (await page.locator('#runs-body').innerText()).includes('Entegrasyon Kaynak'));
