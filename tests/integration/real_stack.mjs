@@ -137,9 +137,9 @@ for (const [label, vp] of [['desktop', { width: 1280, height: 900 }], ['mobile 3
   await page.click('#filter-reset');
   const href = await page.locator('.player-card', { hasText: 'Entegrasyon Oyuncu' }).locator('a').getAttribute('href');
   await page.goto('http://localhost:8770/index.html' + href); await page.waitForSelector('#profile-title', { timeout: 15000 }).catch(() => {});
-  const txt = await page.locator('#player-view').innerText();
+  const txt = (await page.locator('#player-view').innerText()).toLocaleLowerCase('tr');
   for (const [what, re] of [['role', /cover defender/i], ['verdict text', /entegrasyon genel değerlendirme/i], ['strengths', /entegrasyon güçlü yön/i], ['evidence grade', /kanıt b/i], ['pilot rubric notice', /pilot aşamasındaki metodoloji/i], ['N/E explanation', /n\/e — gözlenemedi/i], ['limitations block', /değerlendirmenin sınırları/i]]) check(`public (${label}): profile shows ${what}`, re.test(txt), txt.slice(-900));
-  check(`public (${label}): profile never shows birth date or draft data`, !/2010|doğum|Taslak/i.test(txt), txt.slice(0, 400));
+  check(`public (${label}): profile never shows birth date or draft data`, !/2010|doğum|taslak/.test(txt), txt.slice(0, 400));
   check(`public (${label}): profile has no horizontal overflow`, await noOverflow(page));
   check(`public (${label}): no page errors`, log.errors.length === 0, log.errors.join('|'));
   await ctx.close();
@@ -163,7 +163,7 @@ await section('admin panel', async () => {
   check('admin panel: reports list shows the seeded report', (await page.locator('#reports-body').innerText()).includes('Entegrasyon Oyuncu'));
   await page.click('button[data-report-action="detail"]'); await page.waitForTimeout(1500);
   for (const sm of await page.locator('#report-detail details summary').all()) await sm.click();
-  const det = await page.locator('#report-detail').innerText();
+  const det = (await page.locator('#report-detail').innerText()).toLocaleLowerCase('tr');
   check('admin panel: report detail shows N/E, per-evaluator rows and the pilot rubric', /N\/E — Gözlenemedi/i.test(det) && /pilot/i.test(det) && /kamera açısı bu aksiyonu göstermiyor/i.test(det), det.slice(0, 500));
   check('admin panel: conflict and ingestion screens show seeded rows', (await page.locator('#conflicts-body tr').count()) >= 1 && (await page.locator('#runs-body').innerText()).includes('Entegrasyon Kaynak'));
   await page.click('button[data-conflict]'); await page.waitForTimeout(1200);
