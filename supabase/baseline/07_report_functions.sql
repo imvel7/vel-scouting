@@ -35,6 +35,14 @@ begin
   left join public.scouting_sessions s on s.id = chosen.session_id and s.player_id = p_player_id;
 
   if v_valid_session_count <> cardinality(p_session_ids) then raise exception 'Every selected session must belong to the report player.'; end if;
+
+  -- Only finished work may feed a report: the multi-match wrapper already required this, the direct (single-session) path did not.
+  if exists (
+    select 1 from public.scouting_sessions s
+    where s.id = any(p_session_ids) and s.player_id = p_player_id and s.status not in ('completed','locked')
+  ) then
+    raise exception 'Every selected session must be completed or locked before it can support a report.' using errcode = '22023';
+  end if;
   if v_session_count <> v_valid_session_count then raise exception 'Duplicate or invalid scouting session identifiers were supplied.'; end if;
   if v_match_count <> 1 then raise exception 'All selected sessions must use the same rubric version.'; end if;
 
