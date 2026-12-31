@@ -28,6 +28,8 @@ Migration'lar bu sırayla uygulanmalıdır (altıncısı regresyon sonrası ekle
 8–9. `20261228090000_football_data_foundation.sql` ve `20261228100000_football_match_data_and_ingestion.sql` – (28 Aralık, Aşama 2; dal `stage2/football-data-infra`) futbol veri altyapısı: kaynak/lisans kaydı, içe aktarma, kimlik eşleştirme, çelişki kayıtları, kadro/olay/istatistik tabloları. Ayrıntı: `architecture/FOOTBALL_DATA_ARCHITECTURE_v1.0.md`. Yerelde test edildi; canlıya uygulanmadı.
 10. `20261229090000_scoring_engine_integrity.sql` – (29 Aralık, Aşama 3; dal `stage3/scoring-reporting-engine`) puanlama ve rapor motoru bütünlüğü. Ayrıntı: `architecture/STAGE3_SCORING_REPORTING_v1.0.md`. Yerelde test edildi; canlıya uygulanmadı.
 
+Aşama 4 (dal `stage4/platform-ui`, migration yok): genel site yeniden tasarımı, yönetim paneli ek ekranları. Ayrıntı: `architecture/STAGE4_PLATFORM_UI_v1.0.md`. Node testleri 84; gerçek Supabase ile tarayıcı denemesi yapılmadı.
+
 Belge çalışması: `README.md`, `KURULUM.md`, `ROADMAP.md` (§0, §45) güncellendi; bu belge ve `supabase/baseline/README.md` de şimdi güncellendi.
 
 ## Testler ve CI (bu ortamda ne çalıştı, ne çalışmadı)

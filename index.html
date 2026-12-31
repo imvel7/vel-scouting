@@ -4,37 +4,89 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101923">
-  <meta name="description" content="Vel Scouting - Bağımsız futbolcu performans analizi ve oyuncu raporları.">
+  <meta name="description" content="Vel Scouting - Bağımsız futbolcu performans analizi, oyuncu keşfi ve kanıta dayalı scouting raporları.">
   <title>Vel Scouting | Independent Player Analysis</title>
   <style>
     :root{--bg:#0c141d;--panel:#121e29;--panel2:#172634;--line:#263746;--text:#f2f6f8;--muted:#9aabb8;--accent:#8fd7cf;--accent2:#c8eee8;--gold:#d8b779;--danger:#f0a1a1;--max:1180px}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}.topline{height:3px;background:linear-gradient(90deg,var(--accent),#527b88 58%,transparent)}header{position:sticky;top:0;z-index:10;background:rgba(12,20,29,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(143,215,207,.12)}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.16em;font-size:14px}.brand-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;color:var(--accent);font-family:Georgia,serif;font-size:22px;letter-spacing:0;transform:rotate(-4deg)}.brand small{display:block;font-size:9px;letter-spacing:.21em;color:var(--muted);font-weight:600;margin-top:1px}.navlinks{display:flex;gap:28px;color:#c0ccd4;font-size:13px}.navlinks a:hover{color:var(--accent)}.nav-cta{border:1px solid #54716f;border-radius:3px;color:var(--accent2);padding:10px 15px;font-size:12px;letter-spacing:.04em}.hero{padding:92px 0 70px;background:radial-gradient(ellipse at 80% 20%,rgba(75,130,137,.17),transparent 42%),linear-gradient(180deg,#101b26 0%,var(--bg) 100%);border-bottom:1px solid var(--line)}.eyebrow{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}.hero-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:50px;align-items:end}.hero h1{font-size:clamp(42px,6vw,72px);line-height:1.03;letter-spacing:-.055em;max-width:760px;margin:20px 0 22px;font-weight:650}.hero h1 span{color:var(--accent)}.hero-copy{max-width:620px;color:#b6c4ce;font-size:16px}.hero-note{border-left:1px solid var(--accent);padding:4px 0 4px 20px;color:#b7c6ce;font-size:13px}.hero-note strong{display:block;color:var(--text);font-size:26px;letter-spacing:-.03em;margin-bottom:7px}.hero-meta{display:flex;flex-wrap:wrap;gap:28px;margin-top:42px}.meta-item{border-top:1px solid var(--line);padding-top:11px;min-width:130px}.meta-item strong{display:block;font-size:19px}.meta-item span{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}.section{padding:76px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:28px}.section h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;line-height:1.1;margin:8px 0 0}.section-intro{max-width:430px;color:var(--muted);font-size:13px}.toolbar{display:grid;grid-template-columns:1fr 210px;gap:12px;margin-bottom:20px}.field{width:100%;background:#111d28;border:1px solid var(--line);border-radius:3px;color:var(--text);padding:14px 15px;outline:none}.field:focus{border-color:var(--accent)}.field::placeholder{color:#718391}.status{padding:12px 15px;border:1px solid var(--line);background:#111d28;color:var(--muted);font-size:12px;margin:0 0 18px}.status.ok{border-color:#3a756b;color:var(--accent2)}.status.error{border-color:#855656;color:#ffc2c2}.player-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.player-card{background:linear-gradient(145deg,#172633,#111c26);border:1px solid var(--line);padding:22px;min-height:220px;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}.player-card:hover{border-color:#648e89;transform:translateY(-2px)}.card-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.position-tag,.evidence-tag{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);border:1px solid #3a5a5b;padding:5px 8px}.evidence-tag{color:var(--gold);border-color:#695c43}.player-card h3{font-size:22px;letter-spacing:-.03em;margin:18px 0 2px}.player-sub{font-size:12px;color:var(--muted)}.card-bottom{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-top:auto;padding-top:24px}.rating{font-size:28px;line-height:1;font-weight:650}.rating small{font-size:10px;color:var(--muted);font-weight:500}.role{font-size:11px;color:#c2d0d8;text-align:right}.empty{grid-column:1/-1;padding:40px 22px;border:1px dashed #354958;color:var(--muted);text-align:center}.method{background:#101b25;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.weight-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:28px}.weight{padding:18px 14px;background:#152330;border:1px solid var(--line)}.weight strong{display:block;color:var(--accent);font-size:27px;letter-spacing:-.04em}.weight span{display:block;margin-top:7px;font-size:12px;color:#d0d9df}.weight small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}.role-box{border-top:1px solid #57716f;padding:15px 0}.role-box strong{font-size:13px}.role-box p{font-size:12px;color:var(--muted);margin:7px 0 0}.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}.about-grid p{color:var(--muted);font-size:14px;margin-top:0}.about-aside{border-left:1px solid var(--accent);padding-left:22px;color:#d2dce2;font-size:14px}.footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:11px}.footer-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.modal-backdrop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}.modal{width:min(680px,100%);max-height:88vh;overflow:auto;background:#111e29;border:1px solid #47615f;padding:25px}.modal-head{display:flex;justify-content:space-between;gap:15px;align-items:start}.modal h3{font-size:27px;margin:6px 0}.close{background:transparent;border:1px solid var(--line);color:var(--text);padding:7px 11px}.modal-body{color:#c1cdd5;font-size:13px}.modal-block{border-top:1px solid var(--line);padding:15px 0}.modal-block strong{display:block;color:var(--accent);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}.modal-block p{white-space:pre-wrap;margin:0}.hidden{display:none!important}
-    @media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:28px}.hero{padding:66px 0 52px}.hero-note{max-width:500px}.player-grid{grid-template-columns:repeat(2,1fr)}.weight-grid{grid-template-columns:repeat(3,1fr)}.roles{grid-template-columns:repeat(2,1fr)}.about-grid{grid-template-columns:1fr;gap:18px}.navlinks{gap:14px}.nav-cta{display:none}}
-    @media(max-width:520px){.wrap{width:min(var(--max),calc(100% - 28px))}.nav{height:64px}.navlinks{font-size:11px;gap:12px}.brand{font-size:12px;gap:8px}.brand-mark{width:30px;height:30px}.hero h1{font-size:43px}.hero-copy{font-size:14px}.hero-meta{gap:18px}.meta-item{min-width:100px}.section{padding:57px 0}.section-head{display:block}.section-intro{margin-top:13px}.toolbar{grid-template-columns:1fr}.player-grid{grid-template-columns:1fr}.player-card{min-height:190px}.weight-grid{grid-template-columns:repeat(2,1fr)}.roles{grid-template-columns:1fr 1fr}.weight{padding:15px 12px}}
-.modal-block ul{margin:0;padding-left:18px}.modal-block li{margin:5px 0}.modal-block dl{margin:0}.modal-block dt{font-size:12px;color:var(--muted);margin-top:8px}.modal-block dd{margin:2px 0 0}.basis-missing{color:var(--muted);font-style:italic}.basis-note{font-size:12px;color:var(--muted);margin:10px 0 0}.pilot-notice{border:1px solid var(--gold);border-radius:6px;padding:12px 14px;margin:0 0 8px;font-size:13px}.pilot-notice strong{display:block;margin-bottom:4px;color:var(--gold)}.limits{margin-top:34px;border-top:1px solid #57716f;padding-top:20px}.limits h3{font-size:15px;margin:0 0 6px}.limits ul{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}.limits li{margin:6px 0}.limits table{border-collapse:collapse;width:100%;font-size:13px;margin-top:12px}.limits th,.limits td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}.limits th{color:var(--accent);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:#06222a;padding:8px 12px;z-index:50}.skip:focus{left:8px}
+    .wrap{width:min(var(--max),calc(100% - 40px));margin:auto}.topline{height:3px;background:linear-gradient(90deg,var(--accent),#527b88 58%,transparent)}
+    header{position:sticky;top:0;z-index:10;background:rgba(12,20,29,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(143,215,207,.12)}
+    .nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.16em;font-size:14px}.brand-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;color:var(--accent);font-family:Georgia,serif;font-size:22px;letter-spacing:0;transform:rotate(-4deg)}.brand small{display:block;font-size:9px;letter-spacing:.21em;color:var(--muted);font-weight:600;margin-top:1px}
+    .navlinks{display:flex;gap:26px;color:#c0ccd4;font-size:13px}.navlinks a:hover{color:var(--accent)}.navlinks a{white-space:nowrap}.block dd strong{display:inline;color:inherit;font-size:inherit;letter-spacing:0;text-transform:none;margin:0}
+    .nav-actions{display:flex;gap:10px;align-items:center}
+    .btn{display:inline-block;border:1px solid #54716f;border-radius:3px;color:var(--accent2);padding:10px 15px;font-size:12px;letter-spacing:.04em;background:transparent}.btn:hover{border-color:var(--accent)}.btn.primary{background:#18302f}.btn.small{padding:7px 11px;font-size:11px}
+    .hero{padding:84px 0 64px;background:radial-gradient(ellipse at 80% 20%,rgba(75,130,137,.17),transparent 42%),linear-gradient(180deg,#101b26 0%,var(--bg) 100%);border-bottom:1px solid var(--line)}
+    .eyebrow{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+    .hero-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:50px;align-items:end}
+    .hero h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-.05em;max-width:760px;margin:20px 0 22px;font-weight:650}.hero h1 span{color:var(--accent)}
+    .hero-copy{max-width:620px;color:#b6c4ce;font-size:16px}
+    .hero-search{display:flex;gap:8px;margin-top:28px;max-width:620px}.hero-search .field{flex:1}
+    .hero-note{border-left:1px solid var(--accent);padding:4px 0 4px 20px;color:#b7c6ce;font-size:13px}.hero-note strong{display:block;color:var(--text);font-size:24px;letter-spacing:-.03em;margin-bottom:7px}
+    .hero-meta{display:flex;flex-wrap:wrap;gap:28px;margin-top:38px}.meta-item{border-top:1px solid var(--line);padding-top:11px;min-width:130px}.meta-item strong{display:block;font-size:19px}.meta-item span{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+    .section{padding:68px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:26px}.section h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;line-height:1.1;margin:8px 0 0}.section-intro{max-width:440px;color:var(--muted);font-size:13px}
+    .feature-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.feature{background:var(--panel);border:1px solid var(--line);padding:20px}.feature h3{font-size:15px;margin:0 0 8px;color:var(--accent2)}.feature p{margin:0;color:var(--muted);font-size:13px}.feature .st{display:inline-block;margin-top:12px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid #695c43;padding:3px 7px}
+    .field{width:100%;background:#111d28;border:1px solid var(--line);border-radius:3px;color:var(--text);padding:13px 14px;outline:none}.field:focus{border-color:var(--accent)}.field::placeholder{color:#718391}
+    .filters{border:1px solid var(--line);background:#101b25;margin-bottom:16px}.filters summary{padding:13px 15px;cursor:pointer;font-size:13px;color:var(--accent2);list-style:none;display:flex;justify-content:space-between}.filters summary::-webkit-details-marker{display:none}
+    .filter-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 15px 15px}.filter-grid label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.filter-grid .wide{grid-column:span 2}
+    .filter-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:0 15px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+    .status{padding:12px 15px;border:1px solid var(--line);background:#111d28;color:var(--muted);font-size:12px;margin:0 0 16px}.status.ok{border-color:#3a756b;color:var(--accent2)}.status.error{border-color:#855656;color:#ffc2c2}.status.warn{border-color:#695c43;color:var(--gold)}
+    .player-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .player-card{background:linear-gradient(145deg,#172633,#111c26);border:1px solid var(--line);padding:22px;min-height:220px;display:flex;flex-direction:column}.player-card:hover{border-color:#648e89}
+    .card-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.position-tag,.evidence-tag{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);border:1px solid #3a5a5b;padding:5px 8px}.evidence-tag{color:var(--gold);border-color:#695c43}
+    .player-card h3{font-size:21px;letter-spacing:-.03em;margin:16px 0 2px}.player-sub{font-size:12px;color:var(--muted)}
+    .card-bottom{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-top:auto;padding-top:22px}.rating{font-size:28px;line-height:1;font-weight:650}.rating small{font-size:10px;color:var(--muted);font-weight:500}.role{font-size:11px;color:#c2d0d8;text-align:right}
+    .empty{grid-column:1/-1;padding:40px 22px;border:1px dashed #354958;color:var(--muted);text-align:center}
+    .skeleton{min-height:170px;border:1px solid var(--line);background:linear-gradient(90deg,#111c26 25%,#162533 50%,#111c26 75%);background-size:200% 100%;animation:sh 1.4s infinite}@keyframes sh{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.skeleton{animation:none}html{scroll-behavior:auto}}
+    .method{background:#101b25;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.weight-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:28px}.weight{padding:18px 14px;background:#152330;border:1px solid var(--line)}.weight strong{display:block;color:var(--accent);font-size:27px;letter-spacing:-.04em}.weight span{display:block;margin-top:7px;font-size:12px;color:#d0d9df}.weight small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+    .roles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}.role-box{border-top:1px solid #57716f;padding:15px 0}.role-box strong{font-size:13px}.role-box p{font-size:12px;color:var(--muted);margin:7px 0 0}
+    .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}.about-grid p{color:var(--muted);font-size:14px;margin-top:0}.about-aside{border-left:1px solid var(--accent);padding-left:22px;color:#d2dce2;font-size:14px}
+    .footer{border-top:1px solid var(--line);padding:32px 0 40px;color:var(--muted);font-size:12px}.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}.footer h4{margin:0 0 8px;color:var(--text);font-size:12px;letter-spacing:.1em;text-transform:uppercase}.footer ul{list-style:none;margin:0;padding:0}.footer li{margin:5px 0}.footer a:hover{color:var(--accent)}.footer-base{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px}
+    /* profile view */
+    .crumbs{font-size:12px;color:var(--muted);margin-bottom:18px}.crumbs a{color:var(--accent)}
+    .profile-head{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:end;border-bottom:1px solid var(--line);padding-bottom:22px}.profile-head h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.04em;margin:8px 0 6px;line-height:1.1}
+    .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.fact{border:1px solid var(--line);background:var(--panel);padding:13px}.fact span{display:block;color:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase}.fact strong{display:block;margin-top:5px;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+    .card{border:1px solid var(--line);background:var(--panel);padding:22px;margin:16px 0}.card h2,.card h3{margin:0 0 12px}.card h2{font-size:20px;letter-spacing:-.02em}.card h3{font-size:14px;color:var(--accent2)}
+    .report-score{display:flex;gap:26px;flex-wrap:wrap;align-items:end;margin-bottom:10px}.report-score .big{font-size:44px;font-weight:650;line-height:1}.report-score .big small{font-size:13px;color:var(--muted);font-weight:500}
+    .block{border-top:1px solid var(--line);padding:14px 0}.block strong{display:block;color:var(--accent);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}.block p{white-space:pre-wrap;margin:0;color:#d3dde3;font-size:14px}.block ul{margin:0;padding-left:18px}.block li{margin:5px 0;font-size:13px}.block dl{margin:0}.block dt{font-size:12px;color:var(--muted);margin-top:8px}.block dd{margin:2px 0 0;font-size:13px}
+    .basis-missing{color:var(--muted);font-style:italic}.basis-note{font-size:12px;color:var(--muted);margin:10px 0 0}.pilot-notice{border:1px solid var(--gold);border-radius:6px;padding:12px 14px;margin:0 0 12px;font-size:13px}.pilot-notice strong{display:block;margin-bottom:4px;color:var(--gold)}
+    .ne-na{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ne-na div{border:1px solid var(--line);padding:12px;font-size:13px;color:#c1cdd5}.ne-na b{display:block;color:var(--accent2);margin-bottom:4px}
+    .unavail li{color:var(--muted)}
+    .limits{margin-top:34px;border-top:1px solid #57716f;padding-top:20px}.limits h3{font-size:15px;margin:0 0 6px}.limits ul{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}.limits li{margin:6px 0}.limits table{border-collapse:collapse;width:100%;font-size:13px;margin-top:12px}.limits th,.limits td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}.limits th{color:var(--accent);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+    .hidden{display:none!important}
+    @media(max-width:900px){.feature-grid{grid-template-columns:repeat(2,1fr)}.filter-grid{grid-template-columns:repeat(2,1fr)}.facts{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:28px}.hero{padding:60px 0 48px}.player-grid{grid-template-columns:repeat(2,1fr)}.weight-grid{grid-template-columns:repeat(3,1fr)}.roles{grid-template-columns:repeat(2,1fr)}.about-grid{grid-template-columns:1fr;gap:18px}.footer-grid{grid-template-columns:1fr}.navlinks{gap:18px;order:3;width:100%;overflow-x:auto;padding-bottom:10px}.nav-actions{order:2}.nav{padding-top:8px}}
+    @media(max-width:560px){.wrap{width:min(var(--max),calc(100% - 28px))}.brand{font-size:12px;gap:8px}.hero h1{font-size:38px}.hero-copy{font-size:14px}.hero-search{flex-direction:column}.hero-meta{gap:18px}.meta-item{min-width:100px}.section{padding:50px 0}.section-head{display:block}.section-intro{margin-top:13px}.player-grid{grid-template-columns:1fr}.feature-grid{grid-template-columns:1fr}.filter-grid{grid-template-columns:1fr}.filter-grid .wide{grid-column:auto}.weight-grid{grid-template-columns:repeat(2,1fr)}.roles{grid-template-columns:1fr 1fr}.ne-na{grid-template-columns:1fr}.report-score .big{font-size:36px}.btn{padding:12px 15px}}
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">İçeriğe geç</a>
   <div class="topline"></div>
   <header>
     <div class="wrap nav">
-      <a class="brand" href="#top" aria-label="Vel Scouting ana sayfa"><span class="brand-mark">V</span><span>VEL SCOUTING<small>INDEPENDENT PLAYER ANALYSIS</small></span></a>
-      <nav class="navlinks"><a href="#players">Oyuncular</a><a href="#method">Metodoloji</a><a href="#about">Hakkımızda</a></nav>
-      <a class="nav-cta" href="#players">RAPORLARI KEŞFET ↗</a>
+      <a class="brand" href="#/" aria-label="Vel Scouting ana sayfa"><span class="brand-mark" aria-hidden="true">V</span><span>VEL SCOUTING<small>INDEPENDENT PLAYER ANALYSIS</small></span></a>
+      
+      <nav class="navlinks" aria-label="Ana menü"><a href="#/" data-home="top">Ana sayfa</a><a href="#/" data-home="players">Oyuncu keşfi</a><a href="#/" data-home="platform">Platform</a><a href="#/" data-home="method">Metodoloji</a><a href="#/" data-home="about">Hakkında</a></nav><div class="nav-actions"><a class="btn primary" href="admin.html" id="login-link">Giriş yap</a></div>
     </div>
   </header>
-  <main id="top">
-    <section class="hero">
+  <div class="wrap" style="margin-top:12px"><div class="status warn hidden" id="offline-banner" role="status">Ağ bağlantısı kesildi. Bağlantı gelince veriler yeniden yüklenebilir.</div></div>
+
+  <main id="main" tabindex="-1">
+  <div id="view-home">
+    <section class="hero" id="top">
       <div class="wrap">
         <div class="hero-grid">
           <div>
             <div class="eyebrow">Independent football scouting</div>
             <h1>Performansın arkasındaki <span>oyunu</span> okuyun.</h1>
-            <p class="hero-copy">Vel Scouting, futbolcuları yalnızca istatistiklerle değil; saha içi kararları, taktik davranışları ve maç kanıtlarıyla değerlendiren bağımsız bir analiz platformudur.</p>
+            <p class="hero-copy">Vel Scouting, futbolcuları yalnızca istatistiklerle değil; saha içi kararları, taktik davranışları ve maç kanıtlarıyla değerlendiren bağımsız bir scouting platformudur. Herkese açık alanda yalnızca yayınlanmış profiller ve onaylanmış raporlar yer alır.</p>
+            <form class="hero-search" id="hero-search" role="search"><input class="field" id="hero-q" type="search" placeholder="Oyuncu, kulüp veya ülke ara" aria-label="Oyuncu, kulüp veya ülke ara"><button class="btn primary" type="submit">Oyuncu ara</button></form>
             <div class="hero-meta">
-              <div class="meta-item"><strong>01</strong><span>Kanıta dayalı analiz</span></div>
+              <div class="meta-item"><strong id="stat-players">—</strong><span>Yayınlanmış profil</span></div>
+              <div class="meta-item"><strong id="stat-reports">—</strong><span>Yayınlanmış rapor</span></div>
               <div class="meta-item"><strong id="hero-method-value">—</strong><span id="hero-method-label">Metodoloji sürümü: veri mevcut değil</span></div>
-              <div class="meta-item"><strong>A / B / C</strong><span>Kanıt sınıflandırması</span></div>
             </div>
           </div>
           <aside class="hero-note"><strong>Oyuncuyu değil, oyundaki etkisini değerlendiririz.</strong>Her rapor; gözlem, bağlam ve kanıt düzeyini birlikte ele alır. Yetersiz veri, kesin bir yargıya dönüştürülmez.</aside>
@@ -45,15 +97,38 @@
     <section class="section" id="players">
       <div class="wrap">
         <div class="section-head">
-          <div><div class="eyebrow">Player database</div><h2>Oyuncu profilleri</h2></div>
-          <p class="section-intro">Yayınlanmış profilleri ve onaylanmış scout raporlarını keşfedin. Liste, Supabase veritabanındaki herkese açık kayıtlarla otomatik güncellenir.</p>
+          <div><div class="eyebrow">Player discovery</div><h2>Oyuncu keşfi</h2></div>
+          <p class="section-intro">Liste, veritabanındaki herkese açık kayıtlarla canlı olarak oluşturulur. Yaş, lig ve istatistik bilgisi herkese açık veride bulunmadığı için bu alanlarda filtre sunulmaz.</p>
         </div>
-        <div class="toolbar">
-          <input class="field" id="search" type="search" placeholder="Oyuncu adı veya kulüp ara..." aria-label="Oyuncu veya kulüp ara">
-          <select class="field" id="position" aria-label="Mevkiye göre filtrele"><option value="">Tüm mevkiler</option><option value="CB">Stoper</option><option value="RB">Sağ bek</option><option value="LB">Sol bek</option><option value="DM">Ön libero</option><option value="CM">Merkez orta saha</option><option value="AM">10 numara</option><option value="RW">Sağ kanat</option><option value="LW">Sol kanat</option><option value="ST">Santrfor</option></select>
+        <details class="filters" id="filters" open>
+          <summary><span>Ara ve filtrele</span><span id="filter-count" aria-hidden="true"></span></summary>
+          <div class="filter-grid">
+            <div class="wide"><label for="search">Oyuncu adı, kulüp veya ülke</label><input class="field" id="search" type="search" placeholder="Örn. ad, kulüp, ülke"></div>
+            <div><label for="f-country">Ülke</label><select class="field" id="f-country"><option value="">Tüm ülkeler</option></select></div>
+            <div><label for="position">Mevki</label><select class="field" id="position"><option value="">Tüm mevkiler</option></select></div>
+            <div><label for="f-foot">Ayak tercihi</label><select class="field" id="f-foot"><option value="">Fark etmez</option></select></div>
+            <div><label for="f-club">Kulüp</label><select class="field" id="f-club"><option value="">Tüm kulüpler</option></select></div>
+            <div><label for="f-assess">Değerlendirme durumu</label><select class="field" id="f-assess"><option value="">Tümü</option><option value="with_report">Yayınlanmış raporu olan</option><option value="without_report">Raporu henüz olmayan</option><option value="with_rating">Genel puanı olan</option></select></div>
+            <div><label for="f-grade">Kanıt düzeyi</label><select class="field" id="f-grade"><option value="">Tümü</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div>
+            <div><label for="f-sort">Sıralama</label><select class="field" id="f-sort"><option value="name">Ada göre</option><option value="rating">Genel puana göre</option><option value="report_date">Rapor tarihine göre</option></select></div>
+          </div>
+          <div class="filter-foot"><span id="result-count" aria-live="polite"></span><button class="btn small" type="button" id="filter-reset">Filtreleri temizle</button></div>
+        </details>
+        <div class="status" id="connection-status" role="status" aria-live="polite">Veritabanı bağlantısı bekleniyor.</div>
+        <div class="player-grid" id="player-grid" aria-busy="true"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      </div>
+    </section>
+
+    <section class="section method" id="platform">
+      <div class="wrap">
+        <div class="section-head"><div><div class="eyebrow">Platform</div><h2>Platform ne yapar?</h2></div><p class="section-intro">Aşağıdaki özellikler çalışan altyapıya karşılık gelir; durum etiketi her birinin olgunluğunu gösterir.</p></div>
+        <div class="feature-grid">
+          <div class="feature"><h3>Kanıta dayalı raporlar</h3><p>Rapor, tamamlanmış değerlendirme oturumlarından sunucuda hesaplanır; kanıt düzeyi (A/B/C) ve sınırlılıklar rapora yazılır.</p><span class="st">Çalışıyor · pilot</span></div>
+          <div class="feature"><h3>Eksik veri ≠ düşük performans</h3><p>Gözlemlenemeyen (N/E) ve role uygulanamayan (N/A) kriterler ayrı tutulur; hiçbiri sıfır puan sayılmaz.</p><span class="st">Çalışıyor</span></div>
+          <div class="feature"><h3>Kaynak ve lisans kaydı</h3><p>Futbol verisi kaynakları, lisans durumu ve içe aktarma günlükleri personel tarafından izlenir. Veriler kaynağıyla birlikte saklanır.</p><span class="st">Personel alanı · kısmi</span></div>
+          <div class="feature"><h3>Gizlilik</h3><p>Genç oyuncu kişisel verisi, doğum tarihi, gözlem metinleri ve taslaklar herkese açık değildir; erişim rol ve satır düzeyinde sınırlanır.</p><span class="st">Çalışıyor</span></div>
         </div>
-        <div class="status" id="connection-status">Veritabanı bağlantısı bekleniyor.</div>
-        <div class="player-grid" id="player-grid"><div class="empty">Oyuncu profilleri burada görüntülenecek. Önce Supabase bağlantısı yapılmalı ve profiller yayınlanmalıdır.</div></div>
+        <p class="basis-note" style="margin-top:18px">Kayıt: hesaplar şu an yalnızca yönetici tarafından açılır; herkese açık kayıt akışı yoktur. Personel girişi için üstteki "Giriş yap" bağlantısını kullanın.</p>
       </div>
     </section>
 
@@ -62,7 +137,7 @@
         <div class="eyebrow">Evaluation framework / Stoper / <span id="method-version">sürüm verisi mevcut değil</span></div>
         <h2>Değerlendirme metodolojisi</h2>
         <p class="section-intro" style="margin-top:14px">Stoper değerlendirmesinde beş ana kategori kullanılır. Puanlama, izlenen maçlardan elde edilen kanıta dayanır; yeterli veri yoksa ilgili kriter değerlendirme dışı bırakılır.</p>
-        <p class="section-intro" id="method-version-note" style="margin-top:10px;font-size:12px">Bu bölüm genel stoper metodolojisini tanıtır. Her raporun kullandığı sürüm ve metodoloji durumu, ilgili rapor penceresinde ayrıca gösterilir.</p>
+        <p class="section-intro" id="method-version-note" style="margin-top:10px;font-size:12px">Bu bölüm genel stoper metodolojisini tanıtır. Her raporun kullandığı sürüm ve metodoloji durumu, ilgili rapor sayfasında ayrıca gösterilir.</p>
         <div class="weight-grid">
           <div class="weight"><strong>30%</strong><span>Taktik</span><small>Konumlanma, alan ve savunma hattı kontrolü</small></div>
           <div class="weight"><strong>20%</strong><span>Oyun zekâsı</span><small>Öngörü, karar ve tehlike algısı</small></div>
@@ -93,15 +168,22 @@
     <section class="section" id="about">
       <div class="wrap about-grid">
         <div><div class="eyebrow">About Vel Scouting</div><h2>Bağımsız. Sistematik. Kanıta dayalı.</h2></div>
-        <div><p>Vel Scouting'in amacı, futbolcu performansını açık ve tutarlı bir değerlendirme sistemiyle incelemek; gözlemleri anlaşılır profillere ve kapsamlı raporlara dönüştürmektir.</p><div class="about-aside">Bu platformun ilk aşaması oyuncu profilleri ve mevcut performans analizine odaklanır. Potansiyel ve transfer uygunluğu, ayrı değerlendirme modülleri olarak daha sonra eklenecektir.</div></div>
+        <div><p>Vel Scouting'in amacı, futbolcu performansını açık ve tutarlı bir değerlendirme sistemiyle incelemek; gözlemleri anlaşılır profillere ve kapsamlı raporlara dönüştürmektir.</p><div class="about-aside">Platform şu an pilot aşamasındadır. Potansiyel ve transfer uygunluğu gibi modüller ayrı olarak, ileride eklenecektir.</div></div>
       </div>
     </section>
-  </main>
-  <footer class="footer"><div class="wrap footer-row"><span>© <span id="year"></span> VEL SCOUTING</span><span>Independent football analysis · Evidence over assumptions</span></div></footer>
-
-  <div class="modal-backdrop" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal"><div class="modal-head"><div><div class="eyebrow">Published scouting report</div><h3 id="modal-title">Oyuncu raporu</h3></div><button class="close" id="modal-close" type="button">Kapat ✕</button></div><div class="modal-body" id="modal-content"></div></div>
   </div>
+
+  <div id="view-player" class="hidden"><div class="wrap" style="padding:36px 0 60px" id="player-view"></div></div>
+  </main>
+
+  <footer class="footer"><div class="wrap">
+    <div class="footer-grid">
+      <div><div class="brand" style="margin-bottom:10px"><span class="brand-mark" aria-hidden="true">V</span><span>VEL SCOUTING</span></div><p style="margin:0;max-width:360px">Bağımsız futbol analizi. Kanıt, varsayımdan önce gelir. Platform pilot aşamasındadır; puanlar doğrulanmış bir performans ölçütü olarak yorumlanmamalıdır.</p></div>
+      <div><h4>Platform</h4><ul><li><a href="#/" data-home="players">Oyuncu keşfi</a></li><li><a href="#/" data-home="method">Metodoloji</a></li><li><a href="admin.html">Personel girişi</a></li></ul></div>
+      <div><h4>Veri ve gizlilik</h4><ul><li>Doğum tarihi ve taslaklar herkese açık değildir</li><li>Gözlem metinleri herkese açık değildir</li><li>Yayınlanmış raporlar sürümlenir, geçmiş değiştirilmez</li></ul></div>
+    </div>
+    <div class="footer-base"><span>© <span id="year"></span> VEL SCOUTING</span><span>Independent football analysis · Evidence over assumptions</span></div>
+  </div></footer>
 
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
@@ -111,12 +193,9 @@
     const SUPABASE_URL = 'https://xlvteloclijsudxbwszd.supabase.co';
     const SUPABASE_PUBLIC_KEY = 'sb_publishable_Gi8Al3ubX_ptadWYYV35kQ_9gm7vxOq';
 
-    const statusEl = document.getElementById('connection-status');
-    const grid = document.getElementById('player-grid');
-    const searchEl = document.getElementById('search');
-    const positionEl = document.getElementById('position');
-    const modal = document.getElementById('report-modal');
-    const modalContent = document.getElementById('modal-content');
+    const $ = (id) => document.getElementById(id);
+    const statusEl = $('connection-status');
+    const grid = $('player-grid');
     // PUBLIC-BASIS-START
     const MISSING_TEXT = 'Veri mevcut değil';
     const EVIDENCE_LEVELS = {
@@ -187,97 +266,213 @@
       return rows;
     }
     // PUBLIC-BASIS-END
+    // PUBLIC-DISCOVERY-START
+    const POSITION_LABELS = { CB: 'Stoper', RB: 'Sağ bek', LB: 'Sol bek', DM: 'Ön libero', CM: 'Merkez orta saha', AM: '10 numara', RW: 'Sağ kanat', LW: 'Sol kanat', ST: 'Santrfor' };
+    const POSITION_ALIASES = {
+      CB: ['cb', 'stoper', 'centre-back', 'center-back', 'central defender'],
+      RB: ['rb', 'sag bek', 'sağ bek', 'right-back', 'right back'],
+      LB: ['lb', 'sol bek', 'left-back', 'left back'],
+      DM: ['dm', 'on libero', 'ön libero', 'defensive midfielder'],
+      CM: ['cm', 'merkez orta saha', 'central midfielder'],
+      AM: ['am', '10 numara', 'ofansif orta saha', 'attacking midfielder'],
+      RW: ['rw', 'sag kanat', 'sağ kanat', 'right winger'],
+      LW: ['lw', 'sol kanat', 'left winger'],
+      ST: ['st', 'santrfor', 'forvet', 'striker', 'centre-forward', 'center-forward']
+    };
+    const FOOT_LABELS = { right: 'Sağ', left: 'Sol', both: 'Her iki ayak' };
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const lc = (v) => String(v ?? '').trim().toLocaleLowerCase('tr');
+    // Stored position text -> canonical code, or null when it is not a known label (never guessed).
+    function positionCode(raw) {
+      const t = lc(raw);
+      if (!t) return null;
+      for (const [code, aliases] of Object.entries(POSITION_ALIASES)) if (aliases.includes(t)) return code;
+      return null;
+    }
+    function positionKey(raw) { const c = positionCode(raw); return c || (lc(raw) ? 'raw:' + lc(raw) : ''); }
+    function positionLabel(raw) { const c = positionCode(raw); return c ? POSITION_LABELS[c] : (String(raw ?? '').trim() || 'Mevki belirtilmemiş'); }
+    function footLabel(raw) { const t = lc(raw); return FOOT_LABELS[t] || (String(raw ?? '').trim() || null); }
+    // Only options that exist in the data are offered (no empty or invented filter values).
+    function buildFilterOptions(players) {
+      const uniq = (pairs) => { const m = new Map(); for (const [k, l] of pairs) if (k && !m.has(k)) m.set(k, l); return [...m.entries()].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label, 'tr')); };
+      return {
+        countries: uniq(players.map((p) => [lc(p.nationality), String(p.nationality ?? '').trim()])),
+        positions: uniq(players.map((p) => [positionKey(p.main_position), positionLabel(p.main_position)])),
+        feet: uniq(players.map((p) => [lc(p.preferred_foot), footLabel(p.preferred_foot)])),
+        clubs: uniq(players.map((p) => [lc(p.clubs?.name), String(p.clubs?.name ?? '').trim()]))
+      };
+    }
+    function filterPlayers(players, reportsByPlayer, f) {
+      const q = lc(f.q);
+      return players.filter((p) => {
+        const r = reportsByPlayer.get(p.id);
+        if (q && !lc(`${p.full_name || ''} ${p.clubs?.name || ''} ${p.nationality || ''}`).includes(q)) return false;
+        if (f.country && lc(p.nationality) !== f.country) return false;
+        if (f.position && positionKey(p.main_position) !== f.position) return false;
+        if (f.foot && lc(p.preferred_foot) !== f.foot) return false;
+        if (f.club && lc(p.clubs?.name) !== f.club) return false;
+        if (f.assess === 'with_report' && !r) return false;
+        if (f.assess === 'without_report' && r) return false;
+        if (f.assess === 'with_rating' && !(r && r.general_rating !== null && r.general_rating !== undefined)) return false;
+        if (f.grade && r?.evidence_grade !== f.grade) return false;
+        return true;
+      });
+    }
+    function sortPlayers(players, reportsByPlayer, by) {
+      const name = (a, b) => String(a.full_name || '').localeCompare(String(b.full_name || ''), 'tr');
+      const arr = players.slice();
+      if (by === 'rating') {
+        const rt = (p) => { const v = reportsByPlayer.get(p.id)?.general_rating; return v === null || v === undefined ? null : Number(v); };
+        return arr.sort((a, b) => (rt(b) ?? -Infinity) - (rt(a) ?? -Infinity) || name(a, b));
+      }
+      if (by === 'report_date') {
+        const dt = (p) => reportsByPlayer.get(p.id)?.report_date || '';
+        return arr.sort((a, b) => dt(b).localeCompare(dt(a)) || name(a, b));
+      }
+      return arr.sort(name);
+    }
+    // '#/oyuncu/<uuid>' -> player view; anything else -> home (with an optional section). Never trusts the id format.
+    function parseRoute(hash) {
+      const m = /^#\/oyuncu\/([^/?#]+)\/?$/.exec(String(hash || ''));
+      if (m) return UUID_RE.test(m[1]) ? { view: 'player', id: m[1].toLowerCase() } : { view: 'notfound' };
+      return { view: 'home' };
+    }
+    // Public pages never show a rating without data: a null rating is "no score", not zero.
+    function ratingText(v) { return v === null || v === undefined ? null : String(v); }
+    // PUBLIC-DISCOVERY-END
     let playerRows = [];
     let reportsByPlayer = new Map();
+    let allReportsByPlayer = new Map();
     let basisByReport = new Map();
-    document.getElementById('year').textContent = new Date().getFullYear();
+    let loaded = false;
+    $('year').textContent = new Date().getFullYear();
 
     const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const display = (value) => Array.isArray(value) ? value.join(', ') : (value || 'Belirtilmedi');
 
-    function setStatus(message, type='') {
-      statusEl.textContent = message;
-      statusEl.className = `status ${type}`;
+    function setStatus(message, type = '') { statusEl.textContent = message; statusEl.className = `status ${type}`; }
+    function fillSelect(el, options, firstLabel) {
+      const keep = el.value;
+      el.innerHTML = `<option value="">${esc(firstLabel)}</option>` + options.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
+      if ([...el.options].some((o) => o.value === keep)) el.value = keep;
     }
-
-    function openReport(player, report) {
-      const title = document.getElementById('modal-title');
-      title.textContent = player.full_name || 'Oyuncu raporu';
-      if (!report) {
-        modalContent.innerHTML = '<div class="modal-block"><strong>Rapor durumu</strong><p>Bu oyuncu için henüz herkese açık bir scout raporu yayımlanmamış.</p></div>';
-      } else {
-        const info = rubricStatusInfo(basisByReport.get(report.id));
-        const noticeHtml = info?.notice ? `<div class="pilot-notice" id="rubric-notice"><strong>${esc(info.title)}</strong>${esc(info.notice)}</div>` : '';
-        const blocks = [
-          ['Genel değerlendirme', report.final_verdict],
-          ['Güçlü yönler', display(report.strengths)],
-          ['Gelişim alanları', display(report.development_areas)],
-          ['Ana rol', report.main_role],
-          ['Alternatif roller', display(report.alternative_roles)],
-          ['Kanıt düzeyi', report.evidence_grade],
-          ['Rapor tarihi', report.report_date]
-        ];
-        modalContent.innerHTML = noticeHtml + blocks.map(([label,value]) => `<div class="modal-block"><strong>${esc(label)}</strong><p>${esc(value || 'Belirtilmedi')}</p></div>`).join('');
-        const basisRows = reportBasisRows(report, basisByReport.get(report.id));
-        const typeRows = observationTypeRows(basisByReport.get(report.id));
-        const typeRowsHtml = `<dl id="observation-types">${typeRows.map((r) => `<dt>${esc(r.label)}</dt><dd>${r.count === null ? `<span class="basis-missing">${esc(MISSING_TEXT)}</span>` : `<strong>${esc(r.count)}</strong> kayıt`} — ${esc(r.text)}.</dd>`).join('')}</dl>${typeRows[0].count === null ? '<p class="basis-note">Bu raporun anlık görüntüsünde kayıt türleri ayrı tutulmamıştır; bu nedenle sayılar gösterilmiyor.</p>' : ''}`;
-        modalContent.innerHTML += `<div class="modal-block"><strong>Değerlendirmenin dayanağı</strong><dl>${basisRows.map(([label,value]) => `<dt>${esc(label)}</dt><dd>${value ? esc(value) : `<span class="basis-missing">${esc(MISSING_TEXT)}</span>`}</dd>`).join('')}</dl>${typeRowsHtml}<p class="basis-note">Metodoloji durumu, rubriğin şu anki kaydından gelir; raporun oluşturulduğu andaki durum değildir.</p></div><div class="modal-block"><strong>Değerlendirmenin sınırları</strong><ul>${LIMITATIONS.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
-      }
-      modal.classList.add('show');
-    }
+    const filterIds = { q: 'search', country: 'f-country', position: 'position', foot: 'f-foot', club: 'f-club', assess: 'f-assess', grade: 'f-grade' };
+    const readFilters = () => Object.fromEntries(Object.entries(filterIds).map(([k, id]) => [k, $(id).value]));
 
     function renderPlayers() {
-      const q = searchEl.value.trim().toLocaleLowerCase('tr');
-      const pos = positionEl.value;
-      const positionAliases = {
-        CB: ['cb', 'stoper', 'centre-back', 'center-back', 'central defender'],
-        RB: ['rb', 'sag bek', 'sağ bek', 'right-back', 'right back'],
-        LB: ['lb', 'sol bek', 'left-back', 'left back'],
-        DM: ['dm', 'on libero', 'ön libero', 'defensive midfielder'],
-        CM: ['cm', 'merkez orta saha', 'central midfielder'],
-        AM: ['am', '10 numara', 'ofansif orta saha', 'attacking midfielder'],
-        RW: ['rw', 'sag kanat', 'sağ kanat', 'right winger'],
-        LW: ['lw', 'sol kanat', 'left winger'],
-        ST: ['st', 'santrfor', 'forvet', 'striker', 'centre-forward', 'center-forward']
-      };
-      const filtered = playerRows.filter((p) => {
-        const clubName = p.clubs?.name || '';
-        const nameMatch = `${p.full_name || ''} ${clubName} ${p.nationality || ''}`.toLocaleLowerCase('tr').includes(q);
-        const storedPosition = String(p.main_position || '').trim().toLocaleLowerCase('tr');
-        const positionMatch = !pos || (positionAliases[pos] || [pos.toLowerCase()]).includes(storedPosition);
-        return nameMatch && positionMatch;
-      });
-      if (!filtered.length) {
-        grid.innerHTML = '<div class="empty">Aramanızla eşleşen yayınlanmış oyuncu bulunamadı.</div>';
-        return;
-      }
-      grid.innerHTML = filtered.map((p) => {
+      const f = readFilters();
+      const list = sortPlayers(filterPlayers(playerRows, reportsByPlayer, f), reportsByPlayer, $('f-sort').value);
+      const active = Object.values(f).filter(Boolean).length;
+      $('filter-count').textContent = active ? `${active} filtre` : '';
+      $('result-count').textContent = `${list.length} / ${playerRows.length} oyuncu`;
+      grid.setAttribute('aria-busy', 'false');
+      if (!playerRows.length) { grid.innerHTML = '<div class="empty">Henüz yayınlanmış oyuncu profili yok. Profiller yönetici tarafından yayınlandığında burada görünür.</div>'; return; }
+      if (!list.length) { grid.innerHTML = '<div class="empty">Seçilen ölçütlerle eşleşen yayınlanmış oyuncu bulunamadı. Filtreleri temizlemeyi deneyin.</div>'; return; }
+      grid.innerHTML = list.map((p) => {
         const report = reportsByPlayer.get(p.id);
-        const rating = report?.general_rating;
+        const rating = ratingText(report?.general_rating);
         const evidence = report?.evidence_grade;
+        const tag = report ? rubricStatusInfo(basisByReport.get(report.id))?.cardTag : null;
         const club = p.clubs?.name || p.nationality || 'Kulüp bilgisi yok';
-        const ratingHtml = rating !== null && rating !== undefined ? `${esc(rating)}<small> / 10</small>` : '—<small> puan yok</small>';
-        return `<article class="player-card"><div class="card-top"><span class="position-tag">${esc(p.main_position || 'Pozisyon yok')}</span>${evidence ? `<span class="evidence-tag">Kanıt ${esc(evidence)}</span>` : ''}${report && rubricStatusInfo(basisByReport.get(report.id))?.cardTag ? `<span class="evidence-tag">${esc(rubricStatusInfo(basisByReport.get(report.id)).cardTag)}</span>` : ''}</div><h3>${esc(p.full_name)}</h3><div class="player-sub">${esc(club)}${p.height_cm ? ` · ${esc(p.height_cm)} cm` : ''}</div><div class="card-bottom"><div class="rating">${ratingHtml}</div><div class="role">${esc(report?.main_role || 'Rapor bekleniyor')}<br><button class="nav-cta report-open" data-id="${esc(p.id)}" style="margin-top:9px;background:transparent">Profili incele ↗</button></div></div></article>`;
+        const ratingHtml = rating !== null ? `${esc(rating)}<small> / 10</small>` : '—<small> puan yok</small>';
+        return `<article class="player-card"><div class="card-top"><span class="position-tag">${esc(positionLabel(p.main_position))}</span>${evidence ? `<span class="evidence-tag">Kanıt ${esc(evidence)}</span>` : ''}${tag ? `<span class="evidence-tag">${esc(tag)}</span>` : ''}</div><h3>${esc(p.full_name)}</h3><div class="player-sub">${esc(club)}${p.clubs?.name && p.nationality ? ' · ' + esc(p.nationality) : ''}${p.height_cm ? ` · ${esc(p.height_cm)} cm` : ''}</div><div class="card-bottom"><div class="rating">${ratingHtml}</div><div class="role">${esc(report?.main_role || (report ? 'Rol belirtilmedi' : 'Rapor bekleniyor'))}<br><a class="btn small" href="#/oyuncu/${esc(p.id)}" style="margin-top:9px">Profili incele ↗</a></div></div></article>`;
       }).join('');
-      grid.querySelectorAll('.report-open').forEach((button) => button.addEventListener('click', () => {
-        const player = playerRows.find((p) => p.id === button.dataset.id);
-        if (player) openReport(player, reportsByPlayer.get(player.id));
-      }));
     }
 
-    document.getElementById('limits-list').innerHTML = LIMITATIONS.map((t) => `<li>${esc(t)}</li>`).join('');
-    searchEl.addEventListener('input', renderPlayers);
-    positionEl.addEventListener('change', renderPlayers);
-    document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('show'));
-    modal.addEventListener('click', (event) => { if (event.target === modal) modal.classList.remove('show'); });
+    function dl(rows) { return `<dl>${rows.map(([label, value]) => `<dt>${esc(label)}</dt><dd>${value ? esc(value) : `<span class="basis-missing">${esc(MISSING_TEXT)}</span>`}</dd>`).join('')}</dl>`; }
 
-    if (SUPABASE_URL.startsWith('YOUR_') || SUPABASE_PUBLIC_KEY.startsWith('YOUR_')) {
-      setStatus('Supabase bağlantısı henüz eklenmedi. Kurulum rehberindeki 3. adımı tamamlayınca oyuncular burada görünecek.');
-    } else {
+    function reportCard(report) {
+      const basis = basisByReport.get(report.id);
+      const info = rubricStatusInfo(basis);
+      const noticeHtml = info?.notice ? `<div class="pilot-notice" id="rubric-notice"><strong>${esc(info.title)}</strong>${esc(info.notice)}</div>` : '';
+      const rating = ratingText(report.general_rating);
+      const typeRows = observationTypeRows(basis);
+      const typeRowsHtml = `<dl id="observation-types">${typeRows.map((r) => `<dt>${esc(r.label)}</dt><dd>${r.count === null ? `<span class="basis-missing">${esc(MISSING_TEXT)}</span>` : `<strong>${esc(r.count)}</strong> kayıt`} — ${esc(r.text)}.</dd>`).join('')}</dl>${typeRows[0].count === null ? '<p class="basis-note">Bu raporun anlık görüntüsünde kayıt türleri ayrı tutulmamıştır; bu nedenle sayılar gösterilmiyor.</p>' : ''}`;
+      const text = (label, value) => `<div class="block"><strong>${esc(label)}</strong><p>${esc(value || 'Belirtilmedi')}</p></div>`;
+      return `<article class="card" aria-label="Scouting raporu">${noticeHtml}
+        <h2>Scouting raporu · ${esc(report.report_date || 'tarih yok')}</h2>
+        <div class="report-score"><div><div class="big">${rating !== null ? esc(rating) + '<small> / 10 genel puan</small>' : '—<small> genel puan üretilmedi</small>'}</div>${rating === null ? '<p class="basis-note">Kanıt düzeyi veya kapsam yetersiz olduğunda genel puan üretilmez; eksik veri düşük performans olarak yorumlanmaz.</p>' : ''}</div>
+        <div><span class="evidence-tag">Kanıt ${esc(report.evidence_grade || 'atanmadı')}</span> <span class="position-tag">Yayınlandı</span></div></div>
+        ${text('Genel değerlendirme', report.final_verdict)}${text('Güçlü yönler', display(report.strengths))}${text('Gelişim alanları', display(report.development_areas))}
+        <div class="block"><strong>Rol değerlendirmesi</strong><p>Ana rol: ${esc(report.main_role || 'Belirtilmedi')}\nAlternatif roller: ${esc(display(report.alternative_roles))}</p><p class="basis-note">Rol uygunluğu niteliksel olarak değerlendirilir. Onaylı bir metodoloji formülü olmadığı için sayısal rol uygunluğu puanı hesaplanmaz.</p></div>
+        <div class="block"><strong>Değerlendirmenin dayanağı</strong>${dl(reportBasisRows(report, basis))}${typeRowsHtml}<p class="basis-note">Metodoloji durumu, rubriğin şu anki kaydından gelir; raporun oluşturulduğu andaki durum değildir.</p></div>
+        <div class="block"><strong>Gözlenemeyen (N/E) ve uygulanamayan (N/A) kriterler</strong><div class="ne-na"><div><b>N/E — Gözlenemedi</b>Kamera açısı, görüntü kalitesi veya fırsat olmaması nedeniyle kriter izlenemedi. Kapsamı düşürür, puan olarak sıfır sayılmaz.</div><div><b>N/A — Uygulanamaz</b>Kriter bu rol için geçerli değil. Hesaplamada paydadan çıkarılır.</div></div><p class="basis-note">Kriter ve kategori bazlı sonuçlar, gözlem metinleri ve değerlendirici kayıtları herkese açık değildir; yalnızca yetkili personel görür.</p></div>
+        <div class="block"><strong>Değerlendirmenin sınırları</strong><ul>${LIMITATIONS.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div></article>`;
+    }
+
+    function renderPlayerView(id) {
+      const root = $('player-view');
+      const p = playerRows.find((x) => x.id === id);
+      if (!p) { root.innerHTML = `<div class="crumbs"><a href="#/">← Oyuncu keşfi</a></div><div class="card" role="alert"><h1 style="font-size:22px;margin:0 0 8px">Profil bulunamadı</h1><p class="basis-note">Bu oyuncu yayınlanmamış, kaldırılmış veya adres hatalı olabilir. Yayınlanmamış profiller herkese açık değildir.</p><a class="btn" href="#/">Oyuncu listesine dön</a></div>`; return 'Profil bulunamadı'; }
+      const reps = allReportsByPlayer.get(p.id) || [];
+      const latest = reps[0];
+      const club = p.clubs;
+      const facts = [
+        ['Ülke', p.nationality], ['Mevcut kulüp', club?.name], ['Kulüp ülkesi / şehri', [club?.country, club?.city].filter(Boolean).join(' · ') || null],
+        ['Ana mevki', p.main_position ? positionLabel(p.main_position) : null], ['İkinci mevki', p.secondary_position ? positionLabel(p.secondary_position) : null],
+        ['Ayak tercihi', footLabel(p.preferred_foot)], ['Boy', p.height_cm ? p.height_cm + ' cm' : null], ['Ana rol (son rapor)', latest?.main_role]
+      ];
+      const factHtml = facts.map(([l, v]) => `<div class="fact"><span>${esc(l)}</span><strong>${v ? esc(v) : `<span class="basis-missing">${esc(MISSING_TEXT)}</span>`}</strong></div>`).join('');
+      const rating = ratingText(latest?.general_rating);
+      root.innerHTML = `<div class="crumbs"><a href="#/">← Oyuncu keşfi</a> / ${esc(p.full_name)}</div>
+        <div class="profile-head"><div><div class="eyebrow">Yayınlanmış oyuncu profili</div><h1 id="profile-title" tabindex="-1">${esc(p.full_name)}</h1><div class="player-sub">${esc(club?.name || 'Kulüp bilgisi yok')}${p.nationality ? ' · ' + esc(p.nationality) : ''}</div></div>
+        <div class="report-score" style="margin:0"><div class="big">${rating !== null ? esc(rating) + '<small> / 10</small>' : '—<small> puan yok</small>'}</div>${latest?.evidence_grade ? `<span class="evidence-tag">Kanıt ${esc(latest.evidence_grade)}</span>` : ''}</div></div>
+        <div class="facts">${factHtml}</div>
+        <div class="card"><h2>Puanlama özeti</h2>${latest ? `<p style="margin:0;color:#c1cdd5;font-size:14px">${reps.length} yayınlanmış rapor. Son rapor: ${esc(latest.report_date || 'tarih yok')}. Genel puan ${rating !== null ? esc(rating) + ' / 10' : 'üretilmedi'}; kanıt düzeyi ${esc(latest.evidence_grade || 'atanmadı')}.</p>` : '<p class="basis-note" style="margin:0">Bu oyuncu için henüz yayınlanmış scout raporu yok. Değerlendirme durumu: beklemede. Puan tahmin edilmez.</p>'}</div>
+        ${reps.map(reportCard).join('')}
+        <div class="card unavail"><h2>Veri durumu ve güncellik</h2><ul><li>Profil son güncelleme: ${esc(String(p.updated_at || '').slice(0, 10) || MISSING_TEXT)}</li><li>Oyuncu geçmişi, maç geçmişi ve istatistikler: herkese açık veri yok (kaynak verisi personel alanındadır; kaynak ve lisans koşullarına tabidir).</li><li>Yaş: herkese açık veride yer almaz (gizlilik).</li><li>Rapor başına veri kaynağı: değerlendirme dayanağı bölümünde maç sayısı ve kanıt düzeyi olarak gösterilir.</li></ul></div>`;
+      return p.full_name;
+    }
+
+    let lastView = null;
+    function route() {
+      const r = parseRoute(location.hash);
+      const home = $('view-home'), pv = $('view-player');
+      if (r.view === 'home') {
+        home.classList.remove('hidden'); pv.classList.add('hidden');
+        document.title = 'Vel Scouting | Independent Player Analysis';
+        if (lastView && lastView !== 'home') window.scrollTo(0, 0);
+      } else {
+        home.classList.add('hidden'); pv.classList.remove('hidden');
+        let title;
+        if (r.view === 'notfound') { $('player-view').innerHTML = '<div class="crumbs"><a href="#/">← Oyuncu keşfi</a></div><div class="card" role="alert"><h1 style="font-size:22px;margin:0 0 8px">Geçersiz adres</h1><a class="btn" href="#/">Oyuncu listesine dön</a></div>'; title = 'Geçersiz adres'; }
+        else if (!loaded) { $('player-view').innerHTML = '<div class="skeleton" aria-busy="true"></div>'; title = 'Yükleniyor'; }
+        else title = renderPlayerView(r.id);
+        document.title = title + ' | Vel Scouting';
+        window.scrollTo(0, 0);
+        const h = $('profile-title'); if (h) h.focus();
+      }
+      lastView = r.view;
+    }
+
+    function goHome(section) {
+      if (location.hash !== '#/' && location.hash !== '') location.hash = '#/';
+      requestAnimationFrame(() => { route(); const el = $(section); if (el) el.scrollIntoView(); });
+    }
+    document.querySelectorAll('[data-home]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); goHome(a.dataset.home); }));
+    $('limits-list').innerHTML = LIMITATIONS.map((t) => `<li>${esc(t)}</li>`).join('');
+    for (const id of Object.values(filterIds)) $(id).addEventListener(id === 'search' ? 'input' : 'change', renderPlayers);
+    $('f-sort').addEventListener('change', renderPlayers);
+    $('filter-reset').addEventListener('click', () => { for (const id of Object.values(filterIds)) $(id).value = ''; $('f-sort').value = 'name'; renderPlayers(); });
+    $('hero-search').addEventListener('submit', (e) => { e.preventDefault(); $('search').value = $('hero-q').value; renderPlayers(); $('players').scrollIntoView(); $('search').focus(); });
+    if (window.matchMedia && window.matchMedia('(max-width:800px)').matches) $('filters').open = false;
+    window.addEventListener('hashchange', route);
+    const syncOnline = () => $('offline-banner').classList.toggle('hidden', navigator.onLine !== false);
+    window.addEventListener('online', () => { syncOnline(); if (!loaded) load(); });
+    window.addEventListener('offline', syncOnline);
+    syncOnline();
+
+    async function load() {
+      grid.setAttribute('aria-busy', 'true');
+      setStatus('Veriler yükleniyor...');
+      if (SUPABASE_URL.startsWith('YOUR_') || SUPABASE_PUBLIC_KEY.startsWith('YOUR_')) {
+        setStatus('Supabase bağlantısı henüz eklenmedi. Kurulum rehberindeki 3. adımı tamamlayınca oyuncular burada görünecek.');
+        grid.innerHTML = '<div class="empty">Veri bağlantısı yapılandırılmamış.</div>'; return;
+      }
       try {
         const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
         const [playersResult, reportsResult] = await Promise.all([
-          supabase.from('players').select('id, full_name, nationality, main_position, secondary_position, preferred_foot, height_cm, clubs(name)').eq('profile_status','published').order('full_name'),
+          supabase.from('players').select('id, full_name, nationality, main_position, secondary_position, preferred_foot, height_cm, updated_at, clubs(name, country, city)').eq('profile_status','published').order('full_name'),
           supabase.from('scout_reports').select('id, player_id, report_date, methodology_version, evidence_grade, general_rating, main_role, alternative_roles, strengths, development_areas, final_verdict').eq('report_status','published').order('report_date', {ascending:false})
         ]);
         if (playersResult.error) throw playersResult.error;
@@ -288,25 +483,38 @@
           const basisResult = await supabase.rpc('public_report_basis');
           if (basisResult.error) throw basisResult.error;
           for (const row of (basisResult.data || [])) basisByReport.set(row.report_id, row);
-        } catch (basisError) {
-          console.warn('Report basis unavailable:', basisError);
-        }
+        } catch (basisError) { console.warn('Report basis unavailable:', basisError); }
         playerRows = playersResult.data || [];
-        reportsByPlayer = new Map();
-        for (const report of (reportsResult.data || [])) if (!reportsByPlayer.has(report.player_id)) reportsByPlayer.set(report.player_id, report);
+        reportsByPlayer = new Map(); allReportsByPlayer = new Map();
+        for (const report of (reportsResult.data || [])) {
+          if (!reportsByPlayer.has(report.player_id)) reportsByPlayer.set(report.player_id, report);
+          if (!allReportsByPlayer.has(report.player_id)) allReportsByPlayer.set(report.player_id, []);
+          allReportsByPlayer.get(report.player_id).push(report);
+        }
+        const opts = buildFilterOptions(playerRows);
+        fillSelect($('f-country'), opts.countries, 'Tüm ülkeler'); fillSelect($('position'), opts.positions, 'Tüm mevkiler');
+        fillSelect($('f-foot'), opts.feet, 'Fark etmez'); fillSelect($('f-club'), opts.clubs, 'Tüm kulüpler');
         const methodSummary = methodologySummary(reportsResult.data || [], basisByReport);
         const hero = heroMethodology(methodSummary);
-        document.getElementById('hero-method-value').textContent = hero.value;
-        document.getElementById('hero-method-label').textContent = hero.label;
-        document.getElementById('method-version').textContent = centreBackVersionText(methodSummary);
+        $('hero-method-value').textContent = hero.value; $('hero-method-label').textContent = hero.label;
+        $('method-version').textContent = centreBackVersionText(methodSummary);
+        $('stat-players').textContent = String(playerRows.length); $('stat-reports').textContent = String((reportsResult.data || []).length);
+        loaded = true;
         setStatus(`Bağlantı başarılı · ${playerRows.length} yayınlanmış oyuncu profili`, 'ok');
-        renderPlayers();
+        renderPlayers(); route();
       } catch (error) {
         console.error('Vel Scouting connection error:', error);
-        setStatus(`Veritabanına bağlanılamadı: ${error.message || 'Bilinmeyen hata'}. URL, public key ve Supabase erişim ayarlarını kontrol edin.`, 'error');
-        grid.innerHTML = '<div class="empty">Veriler yüklenemedi. Supabase bağlantı bilgileri ve erişim politikaları kontrol edilmeli.</div>';
+        const offline = navigator.onLine === false;
+        setStatus(offline ? 'Ağ bağlantısı yok. Bağlantıyı kontrol edip sayfayı yenileyin.' : 'Veritabanına bağlanılamadı. Bağlantınızı kontrol edip tekrar deneyin; sorun sürerse erişim ayarları kontrol edilmelidir.', 'error');
+        grid.setAttribute('aria-busy', 'false');
+        grid.innerHTML = '<div class="empty">Veriler yüklenemedi. <button class="btn small" type="button" id="retry">Tekrar dene</button></div>';
+        $('retry').addEventListener('click', load);
+        if (parseRoute(location.hash).view === 'player') $('player-view').innerHTML = '<div class="crumbs"><a href="#/">← Oyuncu keşfi</a></div><div class="card" role="alert">Profil verisi yüklenemedi. <button class="btn small" type="button" id="retry2">Tekrar dene</button></div>';
+        const r2 = $('retry2'); if (r2) r2.addEventListener('click', load);
       }
     }
+    route();
+    load();
   </script>
 </body>
 </html>

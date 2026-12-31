@@ -8,6 +8,7 @@
 <style>
 :root{--bg:#0c141d;--panel:#121e29;--panel2:#172634;--line:#263746;--text:#f2f6f8;--muted:#9aabb8;--accent:#8fd7cf;--accent2:#c8eee8;--danger:#f0a1a1;--gold:#d8b779}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}.wrap{width:min(1050px,calc(100% - 32px));margin:auto}.top{border-bottom:1px solid var(--line);background:#101923}.topin{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-weight:800;letter-spacing:.16em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em}.tag{color:var(--accent);font-size:11px;letter-spacing:.18em;text-transform:uppercase}.main{padding:42px 0 70px}.panel{background:var(--panel);border:1px solid var(--line);padding:24px;margin:18px 0}.panel h1,.panel h2{margin:6px 0 18px;letter-spacing:-.03em}.panel h1{font-size:30px}.panel h2{font-size:22px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.registry-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;width:100%;max-width:100%;min-width:0}.registry-layout>div{width:100%;max-width:100%;min-width:0}.registry-layout form,.registry-layout .tablewrap{width:100%;max-width:100%;min-width:0}.registry-layout .grid{grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;min-width:0}.registry-layout .field{width:100%;max-width:100%;min-width:0}.registry-layout .field input,.registry-layout .field select,.registry-layout .field textarea{display:block;width:100%;max-width:100%;min-width:0}.field label{display:block;color:#c5d0d8;font-size:12px;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;background:#0e1923;border:1px solid var(--line);border-radius:3px;color:var(--text);padding:12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}.field small{display:block;font-size:11px;margin-top:6px}.score-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.score-metric{border:1px solid var(--line);background:#0f1b26;padding:13px}.score-metric strong{display:block;font-size:22px;letter-spacing:-.03em}.score-metric span{display:block;color:var(--muted);font-size:11px;margin-top:5px}.score-categories{display:grid;gap:12px}.score-category{border:1px solid var(--line);background:#101b26}.score-category summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;cursor:pointer;list-style:none}.score-category summary::-webkit-details-marker{display:none}.score-category summary strong{font-size:14px}.score-category summary span{color:var(--muted);font-size:11px}.score-category-body{padding:0 14px 14px}.score-criterion{border-top:1px solid var(--line);padding:15px 0}.score-criterion-head{display:flex;align-items:start;justify-content:space-between;gap:10px}.score-criterion-title{font-weight:650;font-size:14px}.score-criterion-code{color:var(--accent);font-size:10px;letter-spacing:.1em;margin-right:8px}.score-weight{color:var(--gold);font-size:11px;white-space:nowrap}.score-controls{display:grid;grid-template-columns:minmax(150px,.45fr) minmax(0,1fr);gap:12px;margin-top:12px}.score-controls label{display:block;color:#c5d0d8;font-size:11px;margin-bottom:6px}.score-controls select,.score-controls textarea{width:100%;background:#0b1620;border:1px solid var(--line);border-radius:3px;color:var(--text);padding:10px;font:inherit}.score-controls textarea{min-height:64px;resize:vertical}.score-anchor{padding:10px 12px;border-left:2px solid #557a75;background:#0d1922;color:#c8d6dc;font-size:12px;margin-top:10px;white-space:pre-wrap}.score-evidence{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.score-evidence summary{padding:4px 0;font-size:11px;color:var(--accent);cursor:pointer}.score-evidence-item{font-size:11px;color:#c1cdd5;padding:8px 0;border-top:1px solid #1e2d39;white-space:pre-wrap}.score-empty{color:var(--muted);font-size:12px;padding:12px 0}.score-lock{border-color:#855656;color:#ffc2c2}@media(max-width:700px){.score-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.score-controls{grid-template-columns:1fr}.score-category summary{align-items:start;flex-direction:column;gap:4px}}.session-picker{display:grid;gap:7px;max-height:250px;overflow:auto;border:1px solid var(--line);background:#0e1923;padding:8px}.session-option{display:flex;align-items:flex-start;gap:9px;padding:9px;border-bottom:1px solid #1d2b37;color:#d5e0e6;font-size:12px}.session-option:last-child{border-bottom:0}.session-option input{width:auto;flex:0 0 auto;margin:2px 0 0;accent-color:var(--accent)}.session-picker-empty{padding:10px;color:var(--muted);font-size:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:1px solid #557a75;background:#18302f;color:var(--accent2);padding:11px 16px;border-radius:3px}.btn.secondary{background:transparent;border-color:var(--line);color:var(--text)}.btn.danger{background:transparent;border-color:#795252;color:#ffc1c1}.notice{padding:12px 14px;border:1px solid var(--line);color:var(--muted);background:#0f1b26;margin:12px 0}.notice.ok{border-color:#3a756b;color:var(--accent2)}.notice.error{border-color:#855656;color:#ffc2c2}.hidden{display:none!important}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--accent);font-weight:600}.status{font-size:11px;color:var(--gold)}.rowactions{display:flex;gap:7px}.rowactions button{padding:6px 9px;font-size:11px}.footer{color:var(--muted);font-size:11px;padding:24px 0;border-top:1px solid var(--line)}@media(max-width:620px){.grid{grid-template-columns:1fr}.panel{padding:18px}.main{padding-top:25px}.topin{min-height:64px}}
+.quicknav{margin-top:12px}.score-category summary span{text-align:right}.panel h3{margin:14px 0 8px;font-size:16px}.score-criterion table{min-width:480px}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.rowactions select{max-width:140px}@media(max-width:620px){.rowactions{flex-wrap:wrap}.btn{padding:12px 14px}}
 </style>
 </head>
 <body>
@@ -26,7 +27,7 @@
 </form>
 </section>
 <section id="dashboard" class="hidden">
-<div class="panel"><div class="tag">Control room</div><h1>Yönetim paneli</h1><p id="welcome" class="muted">Yetkili oturumu doğrulandı.</p><div id="dashboard-message" class="notice ok">Yetkili erişimi doğrulanıyor...</div></div>
+<div class="panel"><div class="tag">Control room</div><h1>Yönetim paneli</h1><p id="welcome" class="muted">Yetkili oturumu doğrulandı.</p><div id="dashboard-message" class="notice ok">Yetkili erişimi doğrulanıyor...</div><div class="field"><label for="jump-menu">Hızlı gezinme</label><select id="jump-menu"></select></div></div>
 <div class="panel">
 <div class="tag">Security diagnostics</div><h2>Supabase erişim testi</h2>
 <p class="muted">Bu test gerçek tarayıcı oturumundan salt-okunur Data API istekleri gönderir. Özel tabloların anonim erişime kapalı olduğunu ve mevcut personel hesabının rubrik verisini okuyabildiğini kontrol eder. Hiçbir kayıt oluşturmaz, güncellemez veya silmez.</p>
@@ -300,8 +301,22 @@
 <div id="reports-message" class="notice">Rapor kayıtları yükleniyor.</div>
 <div class="tablewrap"><table><thead><tr><th>Oyuncu</th><th>Tarih</th><th>Kanıt</th><th>Puan</th><th>Ana rol</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="reports-body"></tbody></table></div>
 <div id="report-history" class="hidden" aria-live="polite"></div>
+<div id="report-detail" class="hidden" aria-live="polite"></div>
 </div>
 <div class="panel"><div class="tag">Saved records</div><h2>Oyuncu kayıtları</h2><div id="players-message" class="notice">Kayıtlar yükleniyor.</div><div class="tablewrap"><table><thead><tr><th>Oyuncu</th><th>Kulüp</th><th>Uyruk</th><th>Ana mevki</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="players-body"></tbody></table></div></div>
+<div class="panel" id="conflicts-panel"><div class="tag">Football data</div><h2>Veri çelişkileri ve içe aktarma</h2>
+<p class="muted">Farklı kaynaklardan gelen aynı alan için farklı değerler burada toplanır. Hiçbir değer sessizce üzerine yazılmaz; karar personele aittir.</p>
+<div id="conflicts-message" class="notice">Çelişki kayıtları yükleniyor.</div>
+<div class="tablewrap"><table><thead><tr><th>Tür</th><th>Oyuncu</th><th>Alan</th><th>Durum</th><th>Tespit</th><th>İşlem</th></tr></thead><tbody id="conflicts-body"></tbody></table></div>
+<div id="conflict-detail" class="hidden" aria-live="polite"></div>
+<h3 style="margin-top:26px">Son içe aktarmalar</h3>
+<div class="tablewrap"><table><thead><tr><th>Kaynak</th><th>Durum</th><th>Başlangıç</th><th>Kayıtlar</th></tr></thead><tbody id="runs-body"></tbody></table></div></div>
+<div class="panel hidden" id="roles-panel"><div class="tag">Access control</div><h2>Kullanıcı ve rol yönetimi</h2>
+<p class="muted">Yalnızca yönetici görür ve değiştirir; kural veritabanında da zorunludur. Kullanıcı kimliği (UUID) Supabase Authentication &gt; Users bölümündedir. Kendi rolünü değiştiremezsin.</p>
+<div id="roles-message" class="notice">Roller yükleniyor.</div>
+<div class="tablewrap"><table><thead><tr><th>Kullanıcı kimliği</th><th>Rol</th><th>Eklenme</th><th>İşlem</th></tr></thead><tbody id="roles-body"></tbody></table></div>
+<div class="grid" style="margin-top:18px"><div class="field"><label for="role-new-id">Yeni yetki: kullanıcı kimliği</label><input id="role-new-id" type="text" autocomplete="off" placeholder="00000000-0000-0000-0000-000000000000"></div><div class="field"><label for="role-new-role">Rol</label><select id="role-new-role"><option value="editor">Editör</option><option value="admin">Yönetici</option></select></div></div>
+<div class="actions"><button class="btn" type="button" id="role-add">Yetki ekle</button></div></div>
 </section>
 </main>
 <footer class="footer"><div class="wrap">VEL SCOUTING · Internal administration · Never share your password.</div></footer>
@@ -464,6 +479,7 @@ async function verifyAndLoad(user){
  if(roleError)throw new Error('Yetki kontrolü yapılamadı: '+roleError.message);
  if(!roleData||!['admin','editor'].includes(roleData.role))throw new Error('Bu hesapta Vel Scouting yönetim yetkisi bulunmuyor.');
  currentRole=roleData.role;currentUser=user;showDashboard();await loadClubs();await loadCompetitions();await loadSeasons();await loadPlayers();await loadReports();await loadMatches();await loadRubrics();await loadRubricCriteria();await loadPlayerMatches();await loadSessions();await loadVideoSources();await loadVideos();await loadSessionVideos();await loadVideoAccessChecks();await loadVideoRightsAssessments();await loadObservations();await loadCriterionScores();
+ await loadStaffInsight();
 }
 async function loadClubs(){
  const select=$('current-club');
@@ -662,6 +678,198 @@ function correctionDraftFrom(report,snapshot){
  };
 }
 // REPORT-WORKFLOW-END
+// STAFF-INSIGHT-START
+const APPLICABILITY_LABELS={scored:'Puanlandı',not_observed:'N/E — Gözlenemedi',not_applicable:'N/A — Uygulanamaz'};
+const LIMITATION_TEXTS={
+ rubric_not_active:'Rubrik henüz aktif değil (durum: {d}); puanlar doğrulanmış ölçüt değildir.',
+ fewer_than_three_matches:'Üç maçtan az örneklem ({d} maç).',
+ single_evaluator:'Tek değerlendirici; bağımsız karşılaştırma yok.',
+ evidence_grade_not_assigned:'Kanıt düzeyi atanmadı.',
+ evidence_grade_c_limited:'Kanıt düzeyi C: sınırlı gözlem.',
+ general_rating_withheld:'Genel puan üretilmedi (kanıt düzeyi A/B değil veya kategori kapsamı %80 altında).',
+ criteria_not_observed:'{d} kriter kaydı gözlenemedi (N/E).',
+ criteria_not_applicable:'{d} kriter kaydı role uygulanamaz (N/A).',
+ non_observed_records_present:'İstatistik veya analitik çıkarım kayıtları var; doğrudan gözlem değildir.',
+ no_source_reported_match_data:'Bu oyuncu ve maçlar için kaynak bildirimli veri yok.'
+};
+const RELIABILITY_TEXTS={single_evaluator:'Tek değerlendirici',two_evaluators_operational_rehearsal_only:'İki değerlendirici: yalnızca operasyonel prova, güvenilirlik kanıtı değildir',three_or_more_evaluators_no_statistic_computed:'Üç veya daha fazla değerlendirici; istatistik hesaplanmadı'};
+function limitationText(l){
+ const tpl=LIMITATION_TEXTS[l&&l.code];
+ if(!tpl)return String((l&&l.code)||'Bilinmeyen sınırlılık');
+ const d=l.detail;
+ const dv=(d&&typeof d==='object')?'':(d??'');
+ return tpl.replace('{d}',dv);
+}
+function shortId(v){return v?String(v).slice(0,8):'—'}
+// Turns a stored report snapshot into a display model. Snapshots written before schema v2 only carry what they carried; nothing is invented.
+function buildReportDetail(snapshot){
+ const s=snapshot||{};
+ const v2=Number(s.snapshot_schema_version)===2;
+ const model={schemaVersion:v2?2:1,rubric:s.rubric||null,grade:s.evidence_grade||null,rating:s.general_rating??null,
+  fullMatchCount:s.full_match_count??null,evaluators:v2?(s.distinct_evaluators??null):null,
+  reliability:v2&&s.reliability_evidence?(RELIABILITY_TEXTS[s.reliability_evidence.status]||s.reliability_evidence.status):null,
+  limitations:v2&&Array.isArray(s.limitations)?s.limitations.map(limitationText):[],categories:[],
+  supporting:v2&&s.supporting_data?{lineups:(s.supporting_data.lineups||[]).length,events:(s.supporting_data.events||[]).length,note:s.supporting_data.note||null}:null,
+  observationCounts:s.observation_type_counts||null,legacyNote:v2?null:'Bu sürüm Aşama 3 öncesi oluşturulmuş; kriter bazlı puanlar, değerlendirici kayıtları ve sınırlılıklar anlık görüntüde kayıtlı değil.'};
+ const metrics=Array.isArray(s.category_metrics)?s.category_metrics:[];
+ if(!v2){model.categories=metrics.map(m=>({name:m.category_name,weight:m.category_weight_percent,areaScore:m.area_score??null,coverage:m.coverage_percent??null,eligible:!!m.eligible,criteria:[]}));return model}
+ const cats=Array.isArray(s.rubric_categories)?s.rubric_categories:[];
+ const crit=Array.isArray(s.rubric_criteria)?s.rubric_criteria:[];
+ const scores=Array.isArray(s.criterion_scores)?s.criterion_scores:[];
+ const rater=new Map((Array.isArray(s.rater_comparison)?s.rater_comparison:[]).map(r=>[String(r.criterion_id),r]));
+ model.categories=cats.slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(c=>{
+  const m=metrics.find(x=>String(x.category_id)===String(c.id))||{};
+  return {name:c.category_name,weight:c.category_weight_percent,areaScore:m.area_score??null,coverage:m.coverage_percent??null,eligible:!!m.eligible,
+   criteria:crit.filter(k=>String(k.rubric_category_id)===String(c.id)).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(k=>{
+    const rows=scores.filter(x=>String(x.criterion_id)===String(k.id)).map(x=>({evaluator:shortId(x.evaluator_user_id),state:APPLICABILITY_LABELS[x.applicability]||String(x.applicability||'—'),score:x.score??null,rationale:x.rationale||''}));
+    const r=rater.get(String(k.id));
+    return {code:k.criterion_code,name:k.criterion_name,weight:k.weight_percent,rows,
+     disagreement:r?{range:r.score_range??null,applicability:!!r.applicability_disagreement,raters:r.rater_count??null}:null};
+   })};
+ });
+ return model;
+}
+function renderReportDetail(model,esc){
+ const sc=v=>v===null||v===undefined?'<span class="muted">puan yok</span>':esc(v);
+ const head='<p class="muted">Anlık görüntü şeması: v'+esc(model.schemaVersion)+(model.rubric?' · Rubrik '+esc(model.rubric.version_code||'—')+' ('+esc(model.rubric.status||'durum yok')+' — oluşturulduğu anda) · Metodoloji '+esc(model.rubric.methodology_version||'—'):'')+'</p>'
+  +'<div class="score-summary"><div class="score-metric"><strong>'+sc(model.rating)+'</strong><span>Genel puan</span></div><div class="score-metric"><strong>'+esc(model.grade||'—')+'</strong><span>Kanıt düzeyi</span></div><div class="score-metric"><strong>'+esc(model.fullMatchCount??'—')+'</strong><span>Tam maç</span></div><div class="score-metric"><strong>'+esc(model.evaluators??'—')+'</strong><span>Değerlendirici</span></div></div>'
+  +(model.reliability?'<p class="muted">Değerlendirici durumu: '+esc(model.reliability)+'. Güvenilirlik istatistiği hesaplanmaz.</p>':'')
+  +(model.legacyNote?'<div class="notice">'+esc(model.legacyNote)+'</div>':'');
+ const cats=model.categories.map(c=>{
+  const body=c.criteria.length?c.criteria.map(k=>{
+   const rows=k.rows.length?k.rows.map(r=>'<tr><td>'+esc(r.evaluator)+'</td><td>'+esc(r.state)+'</td><td>'+sc(r.score)+'</td><td>'+esc(r.rationale||'—')+'</td></tr>').join(''):'<tr><td colspan="4" class="muted">Bu kriter için kayıt yok.</td></tr>';
+   const diff=k.disagreement&&(k.disagreement.range!==null||k.disagreement.applicability)?'<p class="status">Değerlendiriciler arası fark: '+(k.disagreement.applicability?'uygulanabilirlik uyuşmuyor (puanlanmış / N/A / N/E karışık)':'puan aralığı '+esc(k.disagreement.range))+'</p>':'';
+   return '<div class="score-criterion"><div class="score-criterion-head"><div class="score-criterion-title"><span class="score-criterion-code">'+esc(k.code)+'</span>'+esc(k.name)+'</div><span class="score-weight">ağırlık '+esc(k.weight)+'</span></div>'+diff+'<div class="tablewrap"><table><thead><tr><th>Değerlendirici</th><th>Durum</th><th>Puan</th><th>Gerekçe</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+  }).join(''):'<p class="score-empty">Kriter ayrıntısı bu anlık görüntüde kayıtlı değil.</p>';
+  return '<details class="score-category"><summary><strong>'+esc(c.name)+' · %'+esc(c.weight)+'</strong><span>Kategori puanı '+sc(c.areaScore)+' · kapsam '+(c.coverage===null?'—':esc(c.coverage)+'%')+(c.eligible?'':' · genel puana yeterli değil')+'</span></summary><div class="score-category-body">'+body+'</div></details>';
+ }).join('');
+ const lim=model.limitations.length?'<h3>Sınırlılıklar</h3><ul>'+model.limitations.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'';
+ const sup=model.supporting?'<h3>Kaynak bildirimli veri</h3><p class="muted">'+esc(model.supporting.lineups)+' kadro kaydı, '+esc(model.supporting.events)+' olay kaydı. '+esc(model.supporting.note||'')+'</p>':'';
+ const obs=model.observationCounts?'<p class="muted">Kayıt türleri: doğrudan gözlem '+esc(model.observationCounts.observed)+' · istatistik '+esc(model.observationCounts.statistical)+' · analitik çıkarım '+esc(model.observationCounts.analytical_inference)+'</p>':'';
+ return '<div class="panel"><div class="tag">Rapor ayrıntısı (yalnızca personel)</div><h3>Kategori ve kriter sonuçları</h3>'+head+'<div class="score-categories">'+cats+'</div>'+obs+lim+sup+'<div class="actions"><button class="btn secondary" type="button" data-report-action="close-detail">Ayrıntıyı kapat</button></div></div>';
+}
+const UUID_PATTERN=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function isUuid(v){return UUID_PATTERN.test(String(v||'').trim())}
+function conflictResolutionError(note,decision){
+ if(!['resolved','dismissed'].includes(decision))return 'Geçersiz karar.';
+ if(String(note||'').trim().length<10)return 'Gerekçe en az 10 karakter olmalı; hangi değerin neden seçildiği veya neden yok sayıldığı yazılmalı.';
+ return null;
+}
+// Role management is admin-only in the database (RLS); this only gives early, clear feedback and protects against locking yourself out.
+function roleChangeError(actorRole,actorId,targetId,newRole){
+ if(actorRole!=='admin')return 'Rol yönetimi yalnızca yöneticiye aittir.';
+ if(!isUuid(targetId))return 'Kullanıcı kimliği geçerli bir UUID olmalı (Supabase Authentication > Users).';
+ if(newRole!==null&&!['admin','editor'].includes(newRole))return 'Rol admin veya editor olmalı.';
+ if(String(targetId).toLowerCase()===String(actorId||'').toLowerCase())return 'Kendi rolünü değiştiremez veya kaldıramazsın.';
+ return null;
+}
+function runSummary(r){
+ const parts=['alınan '+r.records_received,'yeni '+r.records_created,'güncellenen '+r.records_updated,'değişmeyen '+r.records_unchanged,'reddedilen '+r.records_rejected];
+ return parts.join(' · ');
+}
+// STAFF-INSIGHT-END
+function initJumpMenu(){
+ const sel=$('jump-menu');if(!sel)return;
+ const heads=Array.from(document.querySelectorAll('#dashboard .panel h2'));
+ sel.innerHTML='<option value="">Bölüme git...</option>'+heads.map((h,i)=>{if(!h.closest('.panel').id)h.closest('.panel').id='sec-'+i;return '<option value="'+esc(h.closest('.panel').id)+'">'+esc(h.textContent)+'</option>'}).join('');
+ sel.addEventListener('change',()=>{const t=$(sel.value);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});sel.value=''});
+}
+async function showReportDetail(report){
+ const box=$('report-detail');
+ box.classList.remove('hidden');box.innerHTML='<div class="notice">Rapor ayrıntısı yükleniyor...</div>';
+ const snapshot=await latestReportSnapshot(report.id);
+ if(!snapshot){box.innerHTML='<div class="notice error">Bu rapor için kayıtlı sürüm bulunamadı.</div>';return}
+ box.innerHTML=renderReportDetail(buildReportDetail(snapshot),esc);
+ box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+let conflictRows=[];
+async function loadConflicts(){
+ const msg=$('conflicts-message'),body=$('conflicts-body');
+ message(msg,'Çelişki kayıtları yükleniyor...');
+ const {data,error}=await supabase.from('data_conflicts').select('id,entity_type,player_id,field_name,status,detected_at,resolution_note').order('detected_at',{ascending:false}).limit(100);
+ if(error){message(msg,'Çelişki kayıtları alınamadı: '+error.message,'error');body.innerHTML='';return}
+ conflictRows=data||[];
+ const open=conflictRows.filter(c=>c.status==='open').length;
+ body.innerHTML=conflictRows.map(c=>{
+  const p=records.find(x=>String(x.id)===String(c.player_id));
+  return '<tr><td>'+esc(c.entity_type)+'</td><td>'+esc(p?.full_name||'—')+'</td><td>'+esc(c.field_name)+'</td><td class="status">'+esc(c.status==='open'?'Açık':c.status==='resolved'?'Çözüldü':'Yok sayıldı')+'</td><td>'+esc(String(c.detected_at||'').slice(0,10))+'</td><td><button class="btn secondary" type="button" data-conflict="'+esc(c.id)+'">İncele</button></td></tr>';
+ }).join('')||'<tr><td colspan="6" class="muted">Çelişki kaydı yok. Kaynaklardan gelen değerler farklılaşırsa burada listelenir.</td></tr>';
+ message(msg,conflictRows.length+' kayıt, '+open+' açık. Çelişkiler otomatik çözülmez; kararı personel verir.',open?'':'ok');
+}
+async function showConflict(id){
+ const c=conflictRows.find(x=>String(x.id)===String(id));if(!c)return;
+ const box=$('conflict-detail');box.classList.remove('hidden');box.innerHTML='<div class="notice">Değerler yükleniyor...</div>';
+ const {data,error}=await supabase.from('data_conflict_values').select('source_field_values(field_value,observed_at,data_sources(source_key,display_name))').eq('conflict_id',c.id);
+ if(error){box.innerHTML='<div class="notice error">'+esc('Değerler alınamadı: '+error.message)+'</div>';return}
+ const vals=(data||[]).map(r=>r.source_field_values).filter(Boolean).map(v=>'<tr><td>'+esc(v.data_sources?.display_name||v.data_sources?.source_key||'—')+'</td><td>'+esc(typeof v.field_value==='object'?JSON.stringify(v.field_value):v.field_value)+'</td><td>'+esc(String(v.observed_at||'').slice(0,10))+'</td></tr>').join('')||'<tr><td colspan="3" class="muted">Değer kaydı yok.</td></tr>';
+ const form=c.status==='open'?'<div class="field"><label for="conflict-note">Karar gerekçesi (en az 10 karakter)</label><textarea id="conflict-note" rows="3"></textarea></div><div class="actions"><button class="btn" type="button" data-conflict-decide="resolved" data-conflict-id="'+esc(c.id)+'">Çözüldü olarak işaretle</button><button class="btn secondary" type="button" data-conflict-decide="dismissed" data-conflict-id="'+esc(c.id)+'">Yok say</button></div><p class="muted">Bu işlem yalnızca çelişki kaydını kapatır; oyuncu profilindeki değeri değiştirmez (kaynaktan profile aktarım akışı henüz yok).</p>':'<p class="muted">Gerekçe: '+esc(c.resolution_note||'—')+'</p>';
+ box.innerHTML='<div class="tag">'+esc(c.field_name)+'</div><div class="tablewrap"><table><thead><tr><th>Kaynak</th><th>Değer</th><th>Gözlem tarihi</th></tr></thead><tbody>'+vals+'</tbody></table></div>'+form;
+}
+async function decideConflict(id,decision){
+ const note=($('conflict-note')||{}).value;
+ const err=conflictResolutionError(note,decision);
+ if(err){message($('conflicts-message'),err,'error');return}
+ const {data,error}=await supabase.from('data_conflicts').update({status:decision,resolution_note:String(note).trim(),resolved_by:currentUser.id,resolved_at:new Date().toISOString()}).eq('id',id).eq('status','open').select('id,status');
+ if(error){message($('conflicts-message'),'İşlem başarısız: '+error.message,'error');return}
+ if(!Array.isArray(data)||data.length!==1){message($('conflicts-message'),'İşlem uygulanmadı: kayıt değişmiş veya yetkin yok.','error');await loadConflicts();return}
+ $('conflict-detail').classList.add('hidden');await loadConflicts();message($('conflicts-message'),'Çelişki kaydı kapatıldı.','ok');
+}
+async function loadIngestionRuns(){
+ const body=$('runs-body');
+ const {data,error}=await supabase.from('ingestion_runs').select('id,status,started_at,records_received,records_created,records_updated,records_unchanged,records_rejected,data_sources(display_name,source_key)').order('started_at',{ascending:false}).limit(10);
+ if(error){body.innerHTML='<tr><td colspan="4" class="muted">İçe aktarma günlüğü alınamadı: '+esc(error.message)+'</td></tr>';return}
+ body.innerHTML=(data||[]).map(r=>'<tr><td>'+esc(r.data_sources?.display_name||r.data_sources?.source_key||'—')+'</td><td class="status">'+esc(r.status)+'</td><td>'+esc(String(r.started_at||'').slice(0,16).replace('T',' '))+'</td><td>'+esc(runSummary(r))+'</td></tr>').join('')||'<tr><td colspan="4" class="muted">Henüz içe aktarma çalıştırılmadı. Zamanlanmış güncelleme yoktur; içe aktarma elle başlatılır.</td></tr>';
+}
+async function loadRoles(){
+ const panel=$('roles-panel');
+ panel.classList.toggle('hidden',currentRole!=='admin');
+ if(currentRole!=='admin')return;
+ const msg=$('roles-message');
+ const {data,error}=await supabase.from('user_roles').select('user_id,role,created_at').order('created_at');
+ if(error){message(msg,'Roller alınamadı: '+error.message,'error');return}
+ $('roles-body').innerHTML=(data||[]).map(r=>{
+  const self=String(r.user_id)===String(currentUser.id);
+  return '<tr><td>'+esc(r.user_id)+(self?' (sen)':'')+'</td><td><select data-role-select="'+esc(r.user_id)+'" aria-label="Rol"'+(self?' disabled':'')+'><option value="admin"'+(r.role==='admin'?' selected':'')+'>Yönetici</option><option value="editor"'+(r.role==='editor'?' selected':'')+'>Editör</option></select></td><td>'+esc(String(r.created_at||'').slice(0,10))+'</td><td><div class="rowactions"><button class="btn secondary" type="button" data-role-save="'+esc(r.user_id)+'"'+(self?' disabled':'')+'>Kaydet</button><button class="btn danger" type="button" data-role-remove="'+esc(r.user_id)+'"'+(self?' disabled':'')+'>Yetkiyi kaldır</button></div></td></tr>';
+ }).join('')||'<tr><td colspan="4" class="muted">Rol kaydı yok.</td></tr>';
+ message(msg,(data||[]).length+' kullanıcı yetkisi. Roller veritabanında yalnızca yönetici tarafından değiştirilebilir.','ok');
+}
+async function changeRole(targetId,newRole){
+ const err=roleChangeError(currentRole,currentUser.id,targetId,newRole);
+ if(err){message($('roles-message'),err,'error');return}
+ const {data,error}=await supabase.from('user_roles').update({role:newRole}).eq('user_id',targetId).select('user_id,role');
+ if(error){message($('roles-message'),'İşlem başarısız: '+error.message,'error');return}
+ if(!Array.isArray(data)||data.length!==1){message($('roles-message'),'İşlem uygulanmadı: kayıt bulunamadı veya yetkin yok.','error');return}
+ await loadRoles();message($('roles-message'),'Rol güncellendi.','ok');
+}
+async function addRole(targetId,newRole){
+ const err=roleChangeError(currentRole,currentUser.id,String(targetId).trim(),newRole);
+ if(err){message($('roles-message'),err,'error');return}
+ const {error}=await supabase.from('user_roles').insert({user_id:String(targetId).trim(),role:newRole});
+ if(error){message($('roles-message'),'Eklenemedi: '+error.message+' (kullanıcı Authentication bölümünde kayıtlı olmalı; zaten rolü olabilir).','error');return}
+ $('role-new-id').value='';await loadRoles();message($('roles-message'),'Yetki eklendi.','ok');
+}
+async function removeRole(targetId){
+ const err=roleChangeError(currentRole,currentUser.id,targetId,null);
+ if(err){message($('roles-message'),err,'error');return}
+ if(!window.confirm('Bu kullanıcının yönetim yetkisi kaldırılacak. Devam edilsin mi?'))return;
+ const {data,error}=await supabase.from('user_roles').delete().eq('user_id',targetId).select('user_id');
+ if(error){message($('roles-message'),'İşlem başarısız: '+error.message,'error');return}
+ if(!Array.isArray(data)||data.length!==1){message($('roles-message'),'İşlem uygulanmadı: kayıt bulunamadı veya yetkin yok.','error');return}
+ await loadRoles();message($('roles-message'),'Yetki kaldırıldı.','ok');
+}
+async function loadStaffInsight(){
+ initJumpMenu();
+ for(const fn of [loadConflicts,loadIngestionRuns,loadRoles]){try{await fn()}catch(err){console.error(err)}}
+}
+$('conflicts-body').addEventListener('click',e=>{const b=e.target.closest('button[data-conflict]');if(b)showConflict(b.dataset.conflict).catch(err=>message($('conflicts-message'),'Alınamadı: '+err.message,'error'))});
+$('conflict-detail').addEventListener('click',e=>{const b=e.target.closest('button[data-conflict-decide]');if(b)decideConflict(b.dataset.conflictId,b.dataset.conflictDecide)});
+$('roles-body').addEventListener('click',e=>{
+ const s=e.target.closest('button[data-role-save]'),r=e.target.closest('button[data-role-remove]');
+ if(s){const sel=document.querySelector('select[data-role-select="'+s.dataset.roleSave+'"]');changeRole(s.dataset.roleSave,sel.value)}
+ if(r)removeRole(r.dataset.roleRemove);
+});
+$('role-add').addEventListener('click',()=>addRole($('role-new-id').value,$('role-new-role').value));
+$('report-detail').addEventListener('click',e=>{if(e.target.closest('button[data-report-action="close-detail"]')){$('report-detail').classList.add('hidden');$('report-detail').innerHTML=''}});
 async function loadReports(quiet=false){
  if(!quiet)message($('reports-message'),'Scout raporları yükleniyor...');
  const {data,error}=await supabase.from('scout_reports').select('id,player_id,report_date,evidence_grade,general_rating,main_role,report_status,methodology_version,strengths,development_areas,final_verdict').order('report_date',{ascending:false});
@@ -670,6 +878,7 @@ async function loadReports(quiet=false){
  $('reports-body').innerHTML=reports.map(r=>{
   const player=records.find(p=>String(p.id)===String(r.player_id));
   const buttons=reportActionsFor(r.report_status,currentRole).map(t=>'<button class="btn secondary" type="button" data-report-action="'+esc(t.action)+'" data-report-id="'+esc(r.id)+'">'+esc(t.label)+'</button>');
+  buttons.push('<button class="btn secondary" type="button" data-report-action="detail" data-report-id="'+esc(r.id)+'">Ayrıntı</button>');
   buttons.push('<button class="btn secondary" type="button" data-report-action="history" data-report-id="'+esc(r.id)+'">Geçmiş</button>');
   if(canPrepareCorrection(r.report_status))buttons.push('<button class="btn secondary" type="button" data-report-action="correction" data-report-id="'+esc(r.id)+'">Düzeltme taslağı</button>');
   return '<tr><td>'+esc(player?.full_name||'Oyuncu kaydı')+'</td><td>'+esc(r.report_date||'—')+'</td><td>'+esc(r.evidence_grade||'—')+'</td><td>'+esc(r.general_rating??'—')+'</td><td>'+esc(r.main_role||'—')+'</td><td class="status">'+esc(REPORT_STATUS_LABELS[r.report_status]||r.report_status||'—')+'</td><td>'+(buttons.join(' ')||'—')+'</td></tr>';
@@ -727,6 +936,11 @@ $('reports-body').addEventListener('click',async e=>{
  const report=reports.find(r=>String(r.id)===button.dataset.reportId);
  if(!report){message($('reports-message'),'Rapor bulunamadı; liste yenileniyor.','error');await loadReports();return}
  const action=button.dataset.reportAction;
+ if(action==='detail'){
+  try{await showReportDetail(report)}
+  catch(err){message($('reports-message'),'Rapor ayrıntısı alınamadı: '+(err.message||'bilinmeyen hata'),'error')}
+  return;
+ }
  if(action==='history'){
   try{await showReportHistory(report)}
   catch(err){message($('reports-message'),'Rapor geçmişi alınamadı: '+(err.message||'bilinmeyen hata'),'error')}
