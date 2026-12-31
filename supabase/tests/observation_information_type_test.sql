@@ -19,7 +19,7 @@ begin
     values (v_p,v_pm,v_m,v_rv,v_user,'draft') returning id into v_s;
   insert into public.criterion_scores(session_id,rubric_version_id,criterion_id,score,applicability,rationale)
     values (v_s,v_rv,v_c1,7,'scored','zz rationale for a scored criterion'),
-           (v_s,v_rv,v_c2,null,'not_observed','zz not observed'),(v_s,v_rv,v_c3,null,'not_applicable','zz not applicable');
+           (v_s,v_rv,v_c2,null,'not_observed','zz not observed in this match'),(v_s,v_rv,v_c3,null,'not_applicable','zz not applicable for this role');
   update public.scouting_sessions set status='in_review' where id=v_s;
 
   -- default and allowed values

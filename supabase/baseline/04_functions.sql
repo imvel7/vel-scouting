@@ -306,6 +306,7 @@ declare
   v_no_rationale int;
   v_no_observation int;
   v_high_unsupported int;
+  v_weak_reason int;
 begin
   if current_user not in ('authenticated','anon') then
     return new;
@@ -356,6 +357,15 @@ begin
   where s.session_id = new.id and nullif(btrim(coalesce(s.rationale, '')), '') is null;
   if v_no_rationale > 0 then
     raise exception '% criteria have no rationale.', v_no_rationale using errcode = '55000';
+  end if;
+
+  -- N/E and N/A must say why. "Not empty" is not enough: at least 20 characters (an engineering default, not a methodology-approved
+  -- threshold). N/E is for missing footage, camera angle or no chance to observe; N/A only when the criterion does not apply to the role.
+  select count(*) into v_weak_reason from public.criterion_scores s
+  where s.session_id = new.id and s.applicability in ('not_observed','not_applicable')
+    and char_length(btrim(coalesce(s.rationale, ''))) < 20;
+  if v_weak_reason > 0 then
+    raise exception '% N/E or N/A criteria need a reason of at least 20 characters (N/E: no evidence or opportunity to observe; N/A: criterion does not apply to the role).', v_weak_reason using errcode = '55000';
   end if;
 
   select count(*) into v_no_observation from public.criterion_scores s
