@@ -8,7 +8,9 @@ import { readFileSync } from 'node:fs';
 const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean);
 const index = readFileSync('index.html', 'utf8');
 
-const ALLOWED_PUBLIC_TABLES = ['players', 'scout_reports'];
+// players / scout_reports are filtered to published rows in the query itself; the context tables below are limited to published players' matches by RLS
+// (migration 20261231120000_public_match_context_reads.sql, proven in supabase/tests/security_role_matrix_test.sql).
+const ALLOWED_PUBLIC_TABLES = ['players', 'scout_reports', 'clubs', 'competitions', 'seasons', 'matches', 'player_matches'];
 const FORBIDDEN_PUBLIC_FIELDS = [
   'date_of_birth', 'birth', 'private_notes', 'video_url', 'current_club_id',
   'report_snapshot', 'scouting_sessions', 'criterion_scores', 'observations',

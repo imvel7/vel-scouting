@@ -8,7 +8,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 const a = html.indexOf('// PUBLIC-DISCOVERY-START'), b = html.indexOf('// PUBLIC-DISCOVERY-END');
 assert.ok(a > 0 && b > a, 'markers present');
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(html.slice(a, b) + '\nthis.api={positionCode,positionKey,positionLabel,footLabel,buildFilterOptions,filterPlayers,sortPlayers,parseRoute,ratingText};', ctx);
+vm.runInContext(html.slice(a, b) + '\nthis.api={positionCode,positionKey,positionLabel,footLabel,buildFilterOptions,filterPlayers,sortPlayers,parseRoute,ratingText,scoreText,matchTitle,sortMatches,fmtDate};', ctx);
 const api = ctx.api;
 
 const P = [
@@ -55,8 +55,30 @@ test('routes accept only real UUIDs', () => {
   assert.equal(api.parseRoute('#/oyuncu/<script>').view, 'notfound');
   assert.equal(api.parseRoute('#/oyuncu/1').view, 'notfound');
   assert.equal(api.parseRoute('').view, 'home'); assert.equal(api.parseRoute('#players').view, 'home');
+  for (const [path, view] of [['oyuncu', 'player'], ['kulup', 'club'], ['lig', 'league'], ['mac', 'match']]) {
+    assert.deepEqual(JSON.parse(JSON.stringify(api.parseRoute(`#/${path}/${id}`))), { view, id });
+    assert.equal(api.parseRoute(`#/${path}/not-a-uuid`).view, 'notfound'); assert.equal(api.parseRoute(`#/${path}/<img src=x>`).view, 'notfound');
+  }
+  for (const [path, view] of [['oyuncular', 'players'], ['kulupler', 'clubs'], ['ligler', 'leagues'], ['maclar', 'matches'], ['metodoloji', 'method']]) assert.equal(api.parseRoute('#/' + path).view, view);
+  assert.equal(api.parseRoute('#/bilinmeyen').view, 'home');
   assert.equal(api.ratingText(null), null); assert.equal(api.ratingText(0), '0');
 });
 test('index.html never selects date of birth or private tables', () => {
   assert.doesNotMatch(html, /date_of_birth|\.from\('(observations|criterion_scores|report_versions)'\)/);
+});
+
+test('match helpers: a score exists only when both numbers were recorded; undated matches go last', () => {
+  assert.equal(api.scoreText({ home_score: 2, away_score: 1 }), '2 – 1'); assert.equal(api.scoreText({ home_score: 0, away_score: 0 }), '0 – 0');
+  assert.equal(api.scoreText({ home_score: 2, away_score: null }), null); assert.equal(api.scoreText({}), null);
+  const clubs = new Map([['a', { name: 'A FC' }]]);
+  assert.equal(api.matchTitle({ home_club_id: 'a', away_club_id: 'x' }, clubs), 'A FC – Takım bilgisi yok');
+  const ms = [{ id: 1, match_date: null }, { id: 2, match_date: '2026-01-01' }, { id: 3, match_date: '2026-06-01' }];
+  assert.deepEqual(api.sortMatches(ms).map((m) => m.id), [3, 2, 1]); assert.deepEqual(api.sortMatches(ms, 'asc').map((m) => m.id), [2, 3, 1]);
+  assert.equal(api.fmtDate(null), null); assert.equal(api.fmtDate('garbage'), null);
+});
+test('age category and competition filters use only recorded match data', () => {
+  const Q = [{ id: 'q1', full_name: 'A', ageKeys: ['u17'], comps: [{ id: 'c1', name: 'Lig' }] }, { id: 'q2', full_name: 'B' }];
+  const f = (x) => api.filterPlayers(Q, new Map(), { ...none, ...x }).map((p) => p.id);
+  assert.deepEqual(f({ age: 'u17' }), ['q1']); assert.deepEqual(f({ comp: 'c1' }), ['q1']); assert.deepEqual(f({ age: 'u19' }), []);
+  const o = api.buildFilterOptions(Q); assert.equal(o.ages.length, 1); assert.equal(o.comps.length, 1);
 });
