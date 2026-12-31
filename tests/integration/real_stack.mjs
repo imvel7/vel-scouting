@@ -138,7 +138,7 @@ for (const [label, vp] of [['desktop', { width: 1280, height: 900 }], ['mobile 3
   const href = await page.locator('.player-card', { hasText: 'Entegrasyon Oyuncu' }).locator('a').getAttribute('href');
   await page.goto('http://localhost:8770/index.html' + href); await page.waitForSelector('#profile-title', { timeout: 15000 }).catch(() => {});
   const txt = await page.locator('#player-view').innerText();
-  check(`public (${label}): profile shows the real published report`, /cover defender/i.test(txt) && /entegrasyon genel değerlendirme/i.test(txt) && /kanıt b/i.test(txt) && /pilot aşamasındaki metodoloji/i.test(txt), txt.slice(0, 400));
+  for (const [what, re] of [['role', /cover defender/i], ['verdict text', /entegrasyon genel değerlendirme/i], ['strengths', /entegrasyon güçlü yön/i], ['evidence grade', /kanıt b/i], ['pilot rubric notice', /pilot aşamasındaki metodoloji/i], ['N/E explanation', /n\/e — gözlenemedi/i], ['limitations block', /değerlendirmenin sınırları/i]]) check(`public (${label}): profile shows ${what}`, re.test(txt), txt.slice(-900));
   check(`public (${label}): profile never shows birth date or draft data`, !/2010|doğum|Taslak/i.test(txt), txt.slice(0, 400));
   check(`public (${label}): profile has no horizontal overflow`, await noOverflow(page));
   check(`public (${label}): no page errors`, log.errors.length === 0, log.errors.join('|'));
