@@ -21,7 +21,7 @@ Güncelleme: 26 Aralık 2026. Bu rehber depodaki kod ve SQL dosyalarına göre y
 
 Baseline, `supabase/baseline/` altındaki dosyalardır ve şu sırayla yüklenir:
 
-`01_tables` → `02_constraints` → `03_indexes` → `04_functions` → `05_triggers` → `06_rls_policies_grants` → `07_report_functions`
+`01_tables` → `02_constraints` → `03_indexes` → `04_functions` → `05_triggers` → `06_rls_policies_grants` → `07_report_functions` → `08_football_data` → `09_scoring_engine` → `10_release_hardening`
 
 - `00_supabase_stubs.sql` **yalnızca CI içindir** (Supabase'in zaten sağladığı roller ve `auth` şemasının yerine geçer). Supabase projesine yükleme.
 - Dosyalar uzundur; telefonda SQL Editor'e yapıştırmak yerine bilgisayarda `psql` ile (`psql "<bağlantı dizesi>" -v ON_ERROR_STOP=1 -f dosya.sql`) yüklemek daha güvenlidir.
@@ -44,6 +44,7 @@ Baseline, `supabase/baseline/` altındaki dosyalardır ve şu sırayla yüklenir
    8. `20261228090000_football_data_foundation.sql` — (Aşama 2) ülke/federasyon, veri kaynağı ve lisans kaydı, içe aktarma günlüğü, kimlik eşleştirme, kaynak bazlı değerler ve çelişki kayıtları. Yalnızca yeni tablolar; mevcut tablolara dokunmaz.
    9. `20261228100000_football_match_data_and_ingestion.sql` — (Aşama 2) kadro, olay, sağlayıcı istatistiği, kariyer geçmişi, `private.ingest_batch()` ve `players` üzerinde silme tetikleyicisi. 8'den sonra uygulanmalıdır. Sonrasında `supabase/seeds/020_data_sources_registry.sql` elle çalıştırılabilir.
    10. `20261229090000_scoring_engine_integrity.sql` — (Aşama 3) aynı değerlendiricinin aynı oyuncu-maç-rubrik için ikinci oturum açmasını engeller; kullanılmış veya taslak olmayan rubriğin yapısını (ağırlık, çıpa, kriter, kategori) kilitler, rubrik durumu yalnızca yönetici ve yalnızca ileri yönde; N/E ve N/A gerekçesi tamamlamada en az 20 karakter (mühendislik varsayılanı, metodoloji onaylı değildir); rapor anlık görüntüsü sürüm 2'yi sunucu kurar; değerlendirici karşılaştırma fonksiyonu. 5, 7 ve 8'den sonra uygulanmalıdır. **Uygulamadan önce:** `in_review` durumunda kısa N/E/N/A gerekçesi olan oturumlar bu kuralla tamamlanamaz (gerekçelerini uzatmak gerekir); eski rapor sürümleri geriye dönük doldurulmaz.
+   11. `20261230090000_restrict_public_reads_and_protect_last_admin.sql` — (Aşama 5, **güvenlik**) herkese açık okuma politikalarını yalnızca `anon` rolüne daraltır (oturum açmış ama rolsüz hesapların yayınlanmış oyuncuların doğum tarihini okuyabilmesini kapatır) ve son yöneticinin silinmesini/düşürülmesini engeller. Veri değiştirmez. 10'dan sonra uygulanmalıdır. Aşama 5 öncesi her projede açıktır; uygulanana kadar Authentication'da açık kayıt kapalı olmalıdır.
    - **Uygulamadan önce (salt okunur) kontrol:** kuralın dışında kalacak mevcut oturumlar var mı? Bunlar silinmez ve tamamlanabilir, ama bilmek iyidir:
      ```sql
 select s.id, s.status, p.main_position, r.position_group
@@ -106,3 +107,6 @@ select s.id, s.status, p.main_position, r.position_group
 - [ ] Yönetici hesabında oyuncu ve rapor yayın düğmeleri var ve onay soruyor.
 - [ ] Test verisi `ZZ-TEST` ön ekiyle girilir; işin sonunda yönetici `Kalıcı sil` ile temizler. Gerçek oyuncu verisiyle yayın denemesi yapma.
 - [ ] Pilot veya taslak rubrikle üretilmiş raporda herkese açık sayfada "doğrulanmış performans ölçütü değildir" uyarısı görünüyor.
+
+## Önemli: migration'lar ileri yönlüdür
+Her migration yalnızca bir kez, sırayla uygulanır. Eski bir migration'ı sonradan yeniden çalıştırmak (özellikle 3, 4, 5, 7) sonraki aşamaların fonksiyonlarını eski haline döndürür. Ayrıntı: `architecture/STAGE5_INTEGRATION_PLAN_v1.0.md`. Yayınlama, yedek ve geri dönüş: `DEPLOYMENT.md`. Güvenlik notları: `SECURITY.md`.

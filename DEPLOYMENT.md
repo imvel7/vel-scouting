@@ -14,7 +14,7 @@ Statik site (GitHub Pages) + Supabase (Postgres + Auth + PostgREST). Sunucu kodu
 
 ## 3. İlk kurulum (boş Supabase projesi) — canlı onay gerektirir
 1. Yeni proje oluştur. **Authentication › Sign In / Providers: "Allow new users to sign up" kapat.**
-2. `KURULUM.md` Yol A: `supabase/baseline/NN_*.sql` dosyalarını sırayla (00_supabase_stubs.sql **hariç**: yalnızca CI içindir) SQL editöründe çalıştır, ardından gerçek rubrik verisini yükle. (Baseline, rubrik içeriğini taşımaz; `ci_fixture.sql` canlıda **çalıştırılmaz**.)
+2. `KURULUM.md` Yol A: `supabase/baseline/01…10_*.sql` dosyalarını sırayla çalıştır (`00_supabase_stubs.sql` **hariç**: yalnızca CI içindir). Baseline rubrik verisini taşımaz; merkez stoper rubriği `20261110174605_create_vel_scouting_sessions_and_rubrics.sql` içindeki `insert` ifadelerindedir. `ci_fixture.sql` ve `integration_seed.sql` canlıda **çalıştırılmaz**.
 3. Admin hesabı: Authentication › Users › "Add user" (e-posta + parola, e-postayı onaylı işaretle). Kullanıcının UUID'sini kopyala ve SQL editöründe bir kez: `insert into public.user_roles(user_id, role) values ('<UUID>', 'admin');` Diğer personel yönetim panelindeki "Kullanıcı ve rol yönetimi"nden eklenir.
 4. `index.html`/`admin.html` içindeki URL ve publishable anahtarı kontrol et, sayfaları yayınla.
 5. Yönetim panelinde "Erişim testlerini çalıştır" ile anon sınırlarını doğrula.
