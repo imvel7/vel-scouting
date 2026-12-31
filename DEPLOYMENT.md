@@ -23,6 +23,7 @@ Statik site (GitHub Pages) + Supabase (Postgres + Auth + PostgREST). Sunucu kodu
 1. **Önce yedek al** (bölüm 5) ve uygulanmış migration listesini oku (salt okunur): hangi sürümlerin uygulandığını doğrula.
 2. Eksikleri **sırayla, her birini bir kez** uygula (CLI `supabase db push` geçmişi izler; SQL editöründe elle uygulanıyorsa yinelemeyi sen önlemelisin). Eski bir migration'ı sonradan yeniden çalıştırma (sonraki fonksiyonları geri alır).
 3. Aşama 5 için kritik: `20261230090000_restrict_public_reads_and_protect_last_admin.sql` (doğum tarihi sızıntısını kapatır).
+3b. Herkese açık kulüp/lig/maç sayfaları için: `20261231120000_public_match_context_reads.sql`. Uygulanmadıysa bu sayfalar "veri okunamadı" gösterir; oyuncu sayfaları etkilenmez.
 4. Uygulamadan sonra rolsüz bir hesapla `select date_of_birth from players` ile sızıntı kalmadığını doğrula; `KURULUM.md` içindeki salt okunur kontrolleri çalıştır.
 5. Tamamlanmayacak oturum riski: `in_review` oturumlarda 20 karakterden kısa N/E–N/A gerekçesi varsa tamamlanamaz (migration 10); önce gerekçeleri uzat.
 
