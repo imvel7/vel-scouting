@@ -1,0 +1,109 @@
+name: Football data ingestion
+
+on:
+  pull_request:
+    paths:
+      - 'ingestion/**'
+      - 'supabase/**'
+      - 'scripts/replay_baseline.sh'
+      - '.github/workflows/football-data-ingestion.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ingestion/**'
+      - 'supabase/baseline/08_football_data.sql'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Adapter, retry and validation unit tests (synthetic fixtures)
+        run: python -m unittest discover -s ingestion/tests -t . -v
+
+  live-source-to-database:
+    # Real public StatsBomb Open Data files -> normalised batch -> PostgreSQL 17 (test database only).
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build the schema and run the rolled-back SQL tests
+        run: ./scripts/replay_baseline.sh
+      - name: Register data sources
+        run: psql -v ON_ERROR_STOP=1 -f supabase/seeds/020_data_sources_registry.sql
+      - name: Import three real public matches (2022 World Cup sample)
+        run: |
+          python -m ingestion.load statsbomb --competition-id 43 --season-id 106 \
+            --match-id 3869519 --match-id 3869685 --match-id 3869151 --apply | tee first-run.txt
+      - name: Second import must change nothing (duplicate prevention)
+        run: python -m ingestion.load statsbomb --competition-id 43 --season-id 106 --match-id 3869519 --match-id 3869685 --match-id 3869151 --apply | tee second-run.txt
+      - name: Check what was stored
+        run: |
+          python - <<'PY'
+          import json
+          first = json.loads(open('first-run.txt').read().split('load result:')[1])
+          second = json.loads(open('second-run.txt').read().split('load result:')[1])
+          print('first', first); print('second', second)
+          assert first['created'] > 0 and first['rejected'] == 0, first
+          assert second['created'] == 0 and second['updated'] == 0 and second['rejected'] == 0, second
+          PY
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          declare n int; bad record;
+          begin
+            select count(*) into n from public.matches where match_status = 'completed';
+            if n <> 3 then raise exception 'expected 3 completed matches, got %', n; end if;
+            if (select count(*) from public.lineup_entries) < 40 then raise exception 'too few lineup entries'; end if;
+            if exists (select 1 from public.ingestion_errors where severity = 'error') then raise exception 'ingestion errors were logged'; end if;
+            -- every stored goal/own goal must reproduce the listed score (own goals credit the opponent)
+            for bad in
+              select m.id, m.home_score, m.away_score,
+                     count(*) filter (where (e.event_type in ('goal','penalty_goal') and e.club_id = m.home_club_id) or (e.event_type = 'own_goal' and e.club_id = m.away_club_id)) as home_goals,
+                     count(*) filter (where (e.event_type in ('goal','penalty_goal') and e.club_id = m.away_club_id) or (e.event_type = 'own_goal' and e.club_id = m.home_club_id)) as away_goals
+              from public.matches m left join public.match_events e on e.match_id = m.id
+              group by m.id
+              having count(*) filter (where (e.event_type in ('goal','penalty_goal') and e.club_id = m.home_club_id) or (e.event_type = 'own_goal' and e.club_id = m.away_club_id)) <> m.home_score
+                  or count(*) filter (where (e.event_type in ('goal','penalty_goal') and e.club_id = m.away_club_id) or (e.event_type = 'own_goal' and e.club_id = m.home_club_id)) <> m.away_score
+            loop
+              raise exception 'goal events do not reproduce the score for match %: listed %-%, events %-%', bad.id, bad.home_score, bad.away_score, bad.home_goals, bad.away_goals;
+            end loop;
+            if (select count(*) from public.players where profile_status <> 'draft') > 0 then raise exception 'imported players must stay draft'; end if;
+            if exists (select 1 from public.players where date_of_birth is not null) then raise exception 'date of birth must not be copied into players'; end if;
+          end $$;
+          select 'matches', count(*) from public.matches union all select 'players', count(*) from public.players
+            union all select 'lineups', count(*) from public.lineup_entries union all select 'events', count(*) from public.match_events
+            union all select 'runs', count(*) from public.ingestion_runs;
+          SQL
+      - name: Source outage is recorded and leaves stored data untouched
+        run: |
+          before=$(psql -Atc "select count(*) from public.lineup_entries")
+          python -m ingestion.load statsbomb --competition-id 43 --season-id 106 --match-id 1 --apply && exit 1 || true
+          after=$(psql -Atc "select count(*) from public.lineup_entries")
+          test "$before" = "$after"
+          test "$(psql -Atc "select count(*) from public.ingestion_runs where status = 'failed'")" -ge 1

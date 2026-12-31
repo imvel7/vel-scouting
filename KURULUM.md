@@ -41,6 +41,8 @@ Baseline, `supabase/baseline/` altındaki dosyalardır ve şu sırayla yüklenir
    5. `20261225090000_report_observation_types.sql` — rapor anlık görüntüsüne gözlem türleri ve kaynak notları; `public_report_basis()` tür sayılarını da döndürür (yine silip yeniden oluşturur).
    6. `20261226190000_enforce_session_rubric_position.sql` — scouting oturumunda rubriğin pozisyon grubu oyuncunun ana mevkisine uymalı (şimdilik yalnızca `centre_back` ↔ `CB`; diğer her şey reddedilir). Yalnızca API rolleri için tetikleyici; mevcut oturumlara dokunmaz. 4'ten bağımsızdır.
    7. `20261227120000_require_completed_sessions_for_reports.sql` — (Aşama 1) `create_scout_report_bundle()` yalnızca `completed`/`locked` oturumları kabul eder; tek oturumlu rapor yolu da çoklu maç yolu ile aynı kuralı izler. Yalnızca fonksiyonu değiştirir; veriye dokunmaz. 5'ten sonra uygulanmalıdır (5'in fonksiyon gövdesini temel alır).
+   8. `20261228090000_football_data_foundation.sql` — (Aşama 2) ülke/federasyon, veri kaynağı ve lisans kaydı, içe aktarma günlüğü, kimlik eşleştirme, kaynak bazlı değerler ve çelişki kayıtları. Yalnızca yeni tablolar; mevcut tablolara dokunmaz.
+   9. `20261228100000_football_match_data_and_ingestion.sql` — (Aşama 2) kadro, olay, sağlayıcı istatistiği, kariyer geçmişi, `private.ingest_batch()` ve `players` üzerinde silme tetikleyicisi. 8'den sonra uygulanmalıdır. Sonrasında `supabase/seeds/020_data_sources_registry.sql` elle çalıştırılabilir.
    - **Uygulamadan önce (salt okunur) kontrol:** kuralın dışında kalacak mevcut oturumlar var mı? Bunlar silinmez ve tamamlanabilir, ama bilmek iyidir:
      ```sql
 select s.id, s.status, p.main_position, r.position_group
