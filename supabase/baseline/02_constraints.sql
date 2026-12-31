@@ -50,6 +50,8 @@ alter table public.matches add constraint matches_home_score_check CHECK ((home_
 alter table public.matches add constraint matches_match_status_check CHECK ((match_status = ANY (ARRAY['scheduled'::text, 'completed'::text, 'cancelled'::text])));
 alter table public.observations add constraint observations_evaluation_check CHECK ((evaluation = ANY (ARRAY['positive'::text, 'negative'::text, 'uncertain'::text])));
 alter table public.observations add constraint observations_evidence_level_check CHECK ((evidence_level = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text])));
+alter table public.observations add constraint observations_information_type_check CHECK ((information_type = ANY (ARRAY['observed'::text, 'statistical'::text, 'analytical_inference'::text])));
+alter table public.observations add constraint observations_information_type_evidence_check CHECK (((information_type = 'observed'::text) OR (evidence_level <> 'high'::text)));
 alter table public.observations add constraint observations_match_clock_nonnegative_check CHECK (((match_clock_seconds IS NULL) OR (match_clock_seconds >= 0)));
 alter table public.observations add constraint observations_minute_check CHECK (((minute >= 0) AND (minute <= 150)));
 alter table public.observations add constraint observations_period_code_check CHECK (((period_code IS NULL) OR (period_code = ANY (ARRAY['first_half'::text, 'second_half'::text, 'extra_time_first_half'::text, 'extra_time_second_half'::text, 'penalty_shootout'::text, 'unknown'::text]))));

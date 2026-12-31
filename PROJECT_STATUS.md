@@ -1,32 +1,61 @@
-# Vel Scout – Proje durumu ve devir notu (2 Aralık 2026)
+# Vel Scout – Proje durumu ve devir notu (güncelleme: 26 Aralık 2026)
 
-## Çalışan ürün akışı (canlı)
-Personel girişi (Supabase Auth, roller: yönetici/editör) → oyuncu, kulüp, maç, oyuncu-maç bağlantısı → scouting oturumu →
-37 kriterli merkez stoper rubriğiyle kriter bazlı puanlama (puan 1–10, N/E, N/A, gerekçe, zaman damgalı gözlem) →
-oturum incelemeye alma ve tamamlama → tek veya çok maçlık kanıta dayalı rapor taslağı → incelemeye alma →
-yönetici yayını/arşivi → rapor geçmişi, metodoloji sürümü ve düzeltme taslağı zinciri → herkese açık sayfa (yalnızca yayınlanmış).
+Bu belge kısa bir özettir. Ayrıntı için: `README.md` (ürün ve metodoloji), `KURULUM.md` (kurulum, migration sırası), `ROADMAP.md` §0 (güncel durum) ve §45, `supabase/baseline/README.md` (veritabanı baseline'ı).
+Önceki sürüm 2 Aralık 2026 tarihliydi; o günden sonraki altı geliştirme ve regresyon sonrası bir düzeltme aşağıda.
 
-## Güvenceler (veritabanı seviyesinde, testli)
-- Tüm tablolarda RLS; yayın ve arşiv yalnızca yönetici; yayınlanmış raporun içeriği ve kanıt derecesi değişmez; sürümler eklemeli.
-- Oturum durum yolu ve tamamlama kuralları veritabanında zorunlu (API rolleri için); puanlı satır puansız olamaz.
-- Rapor yalnızca rapor fonksiyonuyla oluşur; kanıt derecesi ve genel puan sunucuda hesaplanır, elle girilemez.
-- Eksik veri uydurulmaz (genel puan yoksa "puan yok"). Genç oyuncu kişisel verisi herkese açık değildir.
-- CI: veritabanı baseline'ı boş PostgreSQL'e kurulup 5 geri alınan güvenlik testi çalışır; yönetim paneli mantığı 29 Node testiyle; herkese açık sayfa için gizlilik ve gizli anahtar kontrolü; Afriskaut probe'ları yalnızca toplu çıktı, 5'ten az kayıtta bastırma.
-- Denetlendi: canlı güvenlik uyarısı yalnızca "sızmış şifre koruması kapalı" (Supabase planına bağlı özellik).
+## Üç durumu ayır: kodda, yerel testte, CI'da, canlıda
+Aşağıdaki ifadeler dört ayrı şeyi anlatır ve karıştırılmamalıdır:
+- **Kodda**: depodaki dosyalarda var. Yerel bir dalda commit'lendi, henüz GitHub'a gönderilmedi (`main`'in ucu hâlâ `5d93a74`, oyuncu silme).
+- **Yerel test**: bu geliştirme ortamında çalıştırıldı (PostgreSQL **16**).
+- **CI**: GitHub Actions'ta (PostgreSQL **17**) çalıştı mı? Geliştirmeler henüz GitHub'a gönderilmediği (push edilmediği) için **hayır, henüz çalışmadı**.
+- **Canlı Supabase**: **doğrulanmadı.** Proje en son 15 Aralık 2026'da INACTIVE görünüyordu; bu tarihten sonra canlıya bağlanılmadı, hiçbir migration canlıya uygulanmadı veya uygulandığı doğrulanmadı.
 
-## Gerçek kullanıcıyla doğrulananlar
-Editör hesabıyla tarayıcıda: giriş/çıkış/kilit, oyuncu kaydı, rapor listesi ve geçmişi, editörde yayın/arşiv düğmesinin olmaması.
-Veritabanı rolüyle: puanlama, gözlem, tamamlama, rapor oluşturma. Ayrıntı: ROADMAP §41.
+## Çalışan ürün akışı (kodda)
+Personel girişi (Supabase Auth; roller `admin` / `editor`) → oyuncu, kulüp, maç, oyuncu-maç bağlantısı → scouting oturumu (oyuncunun mevkisine uyan rubrikle) →
+37 kriterli merkez stoper rubriğiyle kriter bazlı puanlama (puan 1–10, N/E, N/A, gerekçe) ve gözlem kaydı (bilgi türüyle) →
+oturumu incelemeye alma ve tamamlama → tek veya çok maçlık rapor taslağı → incelemeye alma → yönetici yayını/arşivi →
+rapor geçmişi → herkese açık sayfa (yalnızca yayınlanmış oyuncu ve rapor).
 
-## Bilerek bitirilmeyenler (proje sahibinin kararı gerekiyor)
-1. **Oyuncu silme (yapıldı, 2 Aralık 2026)**: yönetici, panelde "Kalıcı sil" ile bir oyuncuyu raporları, sürümleri, oturumları, puanları, gözlemleri ve maç bağlantılarıyla birlikte siler; adı aynen yazarak onaylar. Geride yalnızca sayılardan oluşan kimliksiz bir kayıt kalır (`player_erasure_log`). Maçlar, kulüpler, videolar ve rubrikler paylaşılan kayıt olduğu için kalır. Hukuki cevap (kontrol listesi Q7) yine de proje sahibine aittir: silme hızı ve yedeklerin durumu (Supabase yedekleri silinen veriyi bir süre tutabilir) ayrıca değerlendirilmelidir.
-2. **Genç oyuncu verisi** (Afriskaut ve benzeri): hukuki sorular Q1–Q8 ve kapılar G1–G6 (`vision/afriskaut_open_data/YOUTH_DATA_COMPLIANCE_CHECKLIST.md`). Gerçek genç oyuncu verisi, kapı G5 geçilmeden Supabase'e girmez.
-3. **Diğer altı mevki rubriği**: çıpalar TASLAK (`methodology/VEL_*_SCORING_ANCHORS_v1.0.md`). Uzman onayı veya hakemler arası kalibrasyon (`..._CALIBRATION_PROTOCOL_v1.0.md`) olmadan canlıya alınmaz. Şu an canlıda yalnızca merkez stoper rubriği var.
-4. **Gerçek maç ve video erişimi**: videolar yalnızca bağlantı olarak tutulur; yükleme/barındırma/otomatik işleme yoktur ve eklenmeyecektir. Gerçek scouting için scout'un maçı yasal yoldan izlemesi gerekir.
-5. **Sızmış şifre koruması**: Supabase planı yükseltilirse panelden açılır.
+## 15–26 Aralık 2026'da eklenenler (hepsi kodda ve yerel testte; CI ve canlı bekliyor)
+Migration'lar bu sırayla uygulanmalıdır (altıncısı regresyon sonrası eklendi):
+1. `20261215083500_enforce_player_profile_status_rules.sql` – Oyuncu profili durum kuralları: yayınlama/arşivleme/geri alma yalnızca yönetici; geçişler draft→published, published→archived, archived→draft; yeni oyuncu yalnızca taslak. Panelde düğmeler yalnızca yöneticide, başarı mesajı veritabanı doğrulamasından sonra.
+2. `20261223080000_public_report_basis.sql` – Herkese açık sayfa için `public_report_basis()`: yalnızca yayınlanmış oyuncunun yayınlanmış raporlarına ait metodoloji özeti (maç sayısı, pozisyon grubu, rubrik sürümü). Sayfada "Değerlendirmenin dayanağı", kanıt düzeyi açıklaması ve sınırlar.
+3. `20261224090000_public_report_basis_rubric_status.sql` – Aynı fonksiyon rubriğin **güncel** durumunu (pilot/taslak/aktif/kullanımdan kaldırılmış) da döndürür; pilot rubrik için sayfada uyarı. Sabit "v0.8" metinleri kaldırıldı; sürümler veriye bağlı (yalnızca `index.html`).
+4. `20261224120000_observation_information_type.sql` – `observations.information_type` (`observed` / `statistical` / `analytical_inference`, varsayılan `observed`) ve kısıtlar; tamamlama kuralları yalnızca `observed` kayıtları sayar. Panelde oturum oluşturma/listeleme/ayrıntı akışı, mevkiye göre rubrik süzme, bilgi türü seçimi.
+5. `20261225090000_report_observation_types.sql` – Rapor anlık görüntüsü gözlemleri ve tür sayılarını (`observation_type_counts`) veritabanından yazar; geçmiş ekranında "Kayıt türleri", herkese açık sayfada tür sayıları. Eski sürümler geriye dönük doldurulmadı ("kayıtlı değil").
+6. `20261226190000_enforce_session_rubric_position.sql` – (26 Aralık, regresyon sonrası) Scouting oturumunda rubrik–mevki eşleşmesi veritabanında zorunlu: yalnızca `centre_back` ↔ `CB`; kayıtsız mevki ve eşleşmesiz grup reddedilir. Mevcut oturumlar değişmedi. Panel aynı kuralı uygular.
 
-## Teknik borç (küçük)
-Tarayıcıda elle denenmeyenler: puanlama ve gözlem formlarının tıklanması, reddedilen tamamlamada hata mesajı, toplu gerekçe düğmesi, ağ kesintisi (ROADMAP §41–43). Yayın testi (silme artık mümkün olduğundan `ZZ-TEST` verisiyle yapılabilir, sonra silinir). Her yeni migration `supabase/baseline/` ile birlikte güncellenmeli.
+Belge çalışması: `README.md`, `KURULUM.md`, `ROADMAP.md` (§0, §45) güncellendi; bu belge ve `supabase/baseline/README.md` de şimdi güncellendi.
+
+## Testler ve CI (bu ortamda ne çalıştı, ne çalışmadı)
+- **Yerel, PostgreSQL 16:** `scripts/replay_baseline.sh` baseline'ı boş veritabanına kurup 11 geri alınan SQL testini çalıştırır: **11/11 geçti**.
+- **Yerel, Node 22 sahte Supabase istemcisiyle:** `node --test tests/*.test.mjs` **71/71 geçti** (eskiden 29'du). Bunlar gerçek veritabanına bağlanmaz.
+- **Tarayıcı:** yönetim paneli ve herkese açık sayfa, Supabase'in yerine konan sahte bir istemciyle Playwright'ta denendi; gerçek Supabase ile tarayıcı denemesi **yapılmadı**.
+- **CI (PostgreSQL 17):** `db-baseline-tests.yml`, `admin-ui-tests.yml`, `public-site-privacy.yml` workflow'ları tanımlı; yeni testler dahil **henüz çalışmadı**. Yerel PostgreSQL 16 sonucu CI sonucu yerine geçmez.
+- `supabase/tests/scouting_session_immutability_test.sql` canlı proje içindir; replay döngüsünde yoktur.
+
+## Güvenceler (veritabanı seviyesinde)
+Tüm tablolarda RLS; yayın ve arşiv yalnızca yönetici; yayınlanmış rapor içeriği ve kanıt derecesi değişmez; rapor sürümleri eklemeli (güncelleme engelli); oturum durum yolu ve tamamlama kuralları API rolleri için zorunlu; rapor yalnızca rapor fonksiyonuyla oluşur; kanıt derecesi ve genel puan sunucuda hesaplanır; eksik veri uydurulmaz ("puan yok"); genç oyuncu kişisel verisi herkese açık değildir; oyuncu silme yönetici işlemidir (`erase_player`, 2 Aralık 2026). Bu kurallar yerel testlerde sınandı; canlıdaki durumları bu belge yazılırken doğrulanmadı.
+Not: editörler yayınlanmış bir profilin durum dışındaki alanlarını hâlâ düzenleyebilir (önceden vardı, değişmedi).
+
+## Henüz YAPILMAYANLAR (bilerek açık)
+- **Gerçek pilot uygulama yapılmadı.**
+- **Üç değerlendiricili güvenilirlik çalışması yapılmadı.**
+- **Kalibrasyon yapılmadı.**
+- **Metodoloji saha verisiyle doğrulanmadı.** Mevcut tek rubrik (merkez stoper, `CB-METH-0.8-ANCHORS-1.0`) kayıtlı durumuyla `pilot`'tur; panelde rubrik durumunu değiştiren bir işlem yoktur.
+- **Canlı Supabase doğrulanmadı** (yukarıya bak). Yayınlanmış gerçek raporların güncel durumu da bilinmiyor.
+- Diğer altı mevki rubriği: çıpalar taslak, veritabanında yok.
+- Genç oyuncu verisi: hukuki sorular ve kapılar (`vision/afriskaut_open_data/YOUTH_DATA_COMPLIANCE_CHECKLIST.md`); gerçek genç oyuncu verisi kapı G5 geçilmeden Supabase'e girmez.
+- Videolar yalnızca bağlantıdır; yükleme/barındırma/otomatik işleme yoktur ve eklenmeyecektir.
+- Sızmış şifre koruması Supabase planına bağlıdır (en son denetimde tek canlı güvenlik uyarısıydı; güncel durum doğrulanmadı).
+- **Kapsamlı son regresyon ve genel inceleme henüz yapılmadı;** geliştirmeler bitince planlanıyor.
+
+## Açık karar ve teknik borç
+- Pilot tamamlanmadan puanlı raporun yayınlanıp yayınlanmayacağı (yayın politikası) ve gözlem metinleri/istatistik kaynak adlarının herkese açık olup olmayacağı: proje sahibi kararı. Şu an bunlar herkese açık değildir.
+- Rubrik durumu rapor anlık görüntüsüne kopyalanmaz; sayfa güncel durumu gösterir.
+- Baseline'da tohum veri (rubrikler) yok; stoper rubriği yalnızca `20261110174605` migration'ında. Baseline boş gerçek bir Supabase projesinde denenmedi.
+- Altı geliştirme ve düzeltme yerel dalda migration'lar tarih sırasıyla ayrı commit olarak hazır; GitHub'a gönderilmesi (push), PR ve CI sonucu bekliyor.
 
 ## Nasıl devam edilir
-`ROADMAP.md` §29–43 son çalışmaların ayrıntısını, `supabase/baseline/README.md` veritabanı yeniden kurulumunu, `pilot/VEL_STAFF_BROWSER_TEST_PLAN_v1.0.md` tarayıcı test planını anlatır. Kurallar: canlı veritabanında önce geri alınan test, sonra migration; küçük testli PR; CI geçmeden birleştirme yok; gizli anahtarlar koda girmez.
+1. Karar: commit/push ve CI'nın çalışması. 2. Canlı projeyi yeniden etkinleştirip `supabase_migrations.schema_migrations` ile hangi migration'ların uygulandığını doğrulamak, eksikleri `KURULUM.md` §2B sırasıyla uygulamak, ardından `supabase/baseline/schema_fingerprint.sql`'i canlıda çalıştırıp karşılaştırmak. 3. Geliştirmeler bitince kapsamlı regresyon. 4. Pilot ve güvenilirlik çalışmalarının metodoloji ekibiyle planlanması.
+Kurallar: canlı veritabanında önce geri alınan deneme, sonra migration; küçük testli PR; CI geçmeden birleştirme yok; gizli anahtarlar koda girmez; her yeni migration `supabase/baseline/` ile birlikte güncellenir.

@@ -60,7 +60,8 @@ create table public.observations (
   criterion_id uuid,
   video_offset_seconds integer,
   match_clock_seconds integer,
-  period_code text
+  period_code text,
+  information_type text default 'observed'::text not null
 );
 
 create table public.player_matches (

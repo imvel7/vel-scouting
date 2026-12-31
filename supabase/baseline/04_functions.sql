@@ -35,6 +35,36 @@ AS $function$
   );
 $function$;
 
+create or replace function private.guard_player_profile_status()
+ returns trigger
+ language plpgsql
+ set search_path to ''
+as $function$
+begin
+  if current_user not in ('authenticated','anon') then
+    return new; -- maintenance connections (migrations, SQL editor) are not restricted
+  end if;
+  if tg_op = 'INSERT' then
+    if new.profile_status is distinct from 'draft' then
+      raise exception 'New player profiles must start as drafts.' using errcode = '55000';
+    end if;
+    return new;
+  end if;
+  if new.profile_status is distinct from old.profile_status then
+    if not ( (old.profile_status = 'draft'     and new.profile_status = 'published')
+          or (old.profile_status = 'published' and new.profile_status = 'archived')
+          or (old.profile_status = 'archived'  and new.profile_status = 'draft') ) then
+      raise exception 'Player profile status change % -> % is not allowed.', old.profile_status, new.profile_status
+        using errcode = '55000';
+    end if;
+    if not private.is_vel_admin() then
+      raise exception 'Only an admin can change the publication status of a player profile.' using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$function$;
+
 create or replace function private.guard_report_sessions_history()
  returns trigger
  language plpgsql
@@ -330,7 +360,7 @@ begin
 
   select count(*) into v_no_observation from public.criterion_scores s
   where s.session_id = new.id and s.applicability = 'scored'
-    and not exists (select 1 from public.observations o where o.session_id = new.id and o.criterion_id = s.criterion_id);
+    and not exists (select 1 from public.observations o where o.session_id = new.id and o.criterion_id = s.criterion_id and o.information_type = 'observed');
   if v_no_observation > 0 then
     raise exception '% scored criteria have no timestamped observation.', v_no_observation using errcode = '55000';
   end if;
@@ -338,7 +368,7 @@ begin
   select count(*) into v_high_unsupported from public.criterion_scores s
   where s.session_id = new.id and s.applicability = 'scored' and s.score >= 9
     and (char_length(btrim(coalesce(s.rationale, ''))) < 50
-      or (select count(*) from public.observations o where o.session_id = new.id and o.criterion_id = s.criterion_id) < 2);
+      or (select count(*) from public.observations o where o.session_id = new.id and o.criterion_id = s.criterion_id and o.information_type = 'observed') < 2);
   if v_high_unsupported > 0 then
     raise exception '% criteria scored 9 or 10 need a rationale of at least 50 characters and two observations.', v_high_unsupported
       using errcode = '55000';
@@ -361,10 +391,40 @@ revoke all on function private.erasure_active() from public, anon;
 grant execute on function private.erasure_active() to authenticated;
 
 revoke all on function
-  private.guard_report_sessions_history(), private.guard_report_versions_history(),
+  private.guard_player_profile_status(), private.guard_report_sessions_history(), private.guard_report_versions_history(),
   private.guard_scout_report_history(), private.guard_scout_report_insert(),
   private.guard_scouting_session_changes(), private.guard_scouting_session_children(),
   private.seed_default_video_rights_assessments(), private.validate_scouting_session_completion()
   from public, anon, authenticated;
 revoke all on function private.is_vel_admin(), private.is_vel_staff() from public, anon;
 grant execute on function private.is_vel_admin(), private.is_vel_staff() to authenticated;
+
+create or replace function private.validate_session_rubric_position()
+ returns trigger
+ language plpgsql
+ set search_path to ''
+as $function$
+declare
+  v_group text;
+  v_position text;
+begin
+  if current_user not in ('authenticated','anon') then
+    return new; -- maintenance connections are not restricted
+  end if;
+  if tg_op = 'UPDATE' and new.player_id is not distinct from old.player_id
+     and new.rubric_version_id is not distinct from old.rubric_version_id then
+    return new;
+  end if;
+  select position_group into v_group from public.rubric_versions where id = new.rubric_version_id;
+  select main_position into v_position from public.players where id = new.player_id;
+  -- the only mapping that exists: centre_back <-> CB (aliases as in the panel); any other group fails closed
+  if not coalesce(v_group = 'centre_back'
+                  and lower(btrim(coalesce(v_position,''))) in ('cb','stoper','centre-back','center-back','central defender'), false) then
+    raise exception 'Rubric position group "%" does not fit the player''s main position "%".', coalesce(v_group,'?'), coalesce(v_position,'not recorded')
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function private.validate_session_rubric_position() from public, anon, authenticated;

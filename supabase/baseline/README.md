@@ -1,17 +1,80 @@
-# Schema baseline (snapshot of the live database, 25 November 2026)
+# Schema baseline
 
-The first migrations in `supabase/migrations/` assume tables that were created in the Supabase dashboard before the
-migration ledger started, so the migration files alone cannot rebuild the database. These files are a snapshot of the
-live `public` schema (plus the `private` helper functions), taken after migration `20261125203057`:
+Updated 26 December 2026 (migration `20261226190000` added to the baseline files `04_functions` and `05_triggers`).
 
-`01_tables` → `02_constraints` → `03_indexes` → `04_functions` → `05_triggers` → `06_rls_policies_grants` → `07_report_functions`.
-`00_supabase_stubs.sql` is CI-only (stand-ins for Supabase roles and `auth`).
+The first migrations in `supabase/migrations/` assume tables that were created in the Supabase dashboard before the migration ledger
+started, so the migration files alone cannot rebuild the database. The files here are a snapshot of the `public` schema (plus the
+`private` helper functions). They were first taken from the live database on 25 November 2026 (after migration `20261125203057`) and
+have since been **extended by hand** to include later migrations (see "Migrations after the snapshot").
 
-Verified: replayed on an empty PostgreSQL, `schema_fingerprint.sql` returns identical counts and hashes to the live
-database for columns (203), constraints (131), indexes (86), policies (26), triggers (17), functions (11),
-RLS flags (21) and table grants (83), and the two report bundle functions match the live definitions.
+## Files and load order
 
-CI (`.github/workflows/db-baseline-tests.yml`) loads the baseline into a throw-away PostgreSQL 17 and runs the rolled-back
-tests in `supabase/tests/` (with a tiny rubric fixture, `ci_fixture.sql`). New migrations must also update this baseline
-(or the fingerprint comparison with live will show the drift). Not included: seed data (rubrics, anchors), the platform
-function `rls_auto_enable`, `auth`/`storage` internals.
+| Order | File | Content |
+|---|---|---|
+| 0 | `00_supabase_stubs.sql` | **CI/local test only.** Stand-ins for the Supabase roles (`anon`, `authenticated`, `service_role`) and the `auth` schema. Never run on a real Supabase project, which already has them. |
+| 1 | `01_tables.sql` | tables and columns |
+| 2 | `02_constraints.sql` | primary/foreign keys, checks |
+| 3 | `03_indexes.sql` | indexes |
+| 4 | `04_functions.sql` | `private.*` helper and guard functions, other `public` functions |
+| 5 | `05_triggers.sql` | triggers |
+| 6 | `06_rls_policies_grants.sql` | RLS enablement, policies, grants |
+| 7 | `07_report_functions.sql` | `create_scout_report_bundle`, `create_multi_match_scout_report_bundle`, `public_report_basis` |
+
+Also here: `schema_fingerprint.sql` (counts and hashes of the schema objects, to compare two databases). Not included in the baseline:
+seed data (rubrics, anchors, criteria — the centre-back rubric exists only in migration `20261110174605`), the platform function
+`rls_auto_enable`, and `auth`/`storage` internals.
+
+## Two different ways to set up a database
+
+**A. Baseline into an empty database (new project, or CI).** Load `01` → `07` in order. Skip `00` on a real Supabase project; use it only on plain PostgreSQL.
+Do **not** then apply the migrations in `supabase/migrations/`: the baseline already contains their effect (up to and including `20261226190000`).
+Because there is no seed data, a rubric still has to be inserted separately (see `KURULUM.md`). The baseline was replayed on empty local/CI-style PostgreSQL only; it has **not**
+been tried on an empty real Supabase project.
+
+**B. Migrations into an existing database.** Do not load the baseline over an existing schema. Compare `supabase_migrations.schema_migrations` with the files in
+`supabase/migrations/` and apply the missing ones in file-name (date) order. Details and the dry-run command are in `KURULUM.md`.
+
+## Migrations after the snapshot
+
+`20261202111949_player_erasure.sql` (and the migrations before it) were reflected in the baseline earlier. The six newest migrations, in the order they must be applied
+to an existing database, are:
+
+| # | Migration | Effect | Baseline files changed | SQL test (`supabase/tests/`) |
+|---|---|---|---|---|
+| 1 | `20261215083500_enforce_player_profile_status_rules.sql` | `private.guard_player_profile_status()` and trigger `players_guard_profile_status`: draft→published, published→archived, archived→draft; any status change admin-only; insert must be draft | `04_functions`, `05_triggers` | `player_profile_status_test.sql` |
+| 2 | `20261223080000_public_report_basis.sql` | adds `public.public_report_basis()` (read-only, SECURITY DEFINER, executable by anon): published reports of published players only | `07_report_functions` | `public_report_basis_test.sql` (needs 2 **and** 3) |
+| 3 | `20261224090000_public_report_basis_rubric_status.sql` | same function now also returns `rubric_status` (current status of the rubric version, not a copy); dropped and recreated | `07_report_functions` | `public_report_basis_test.sql` |
+| 4 | `20261224120000_observation_information_type.sql` | `observations.information_type` (`observed` / `statistical` / `analytical_inference`, default `observed`), two check constraints, and completion validation that counts only `observed` records | `01_tables`, `02_constraints`, `04_functions` | `observation_information_type_test.sql` |
+| 5 | `20261225090000_report_observation_types.sql` | `create_scout_report_bundle()` writes snapshot `observations` and `observation_type_counts` from the database; `public_report_basis()` also returns the three counts (dropped and recreated). Needs 4. | `07_report_functions` | `report_observation_types_test.sql` |
+| 6 | `20261226190000_enforce_session_rubric_position.sql` | trigger `scouting_sessions_validate_rubric_position` (function `private.validate_session_rubric_position()`): on INSERT and on updates of `player_id`/`rubric_version_id`, for API roles only, the rubric's `position_group` must map to the player's `main_position`. Only `centre_back` ↔ `CB` (aliases `stoper`, `centre-back`, `center-back`, `central defender`, case-insensitive) exists; a player without a main position or a group without a mapping is rejected (23514). Existing sessions/reports untouched. | `04_functions`, `05_triggers` | `session_rubric_position_test.sql` |
+
+Migrations 3 and 5 recreate the function from 2, so the order matters. Migration 2 alone does not satisfy `public_report_basis_test.sql` (the test reads `rubric_status`).
+Report versions written before migration 5 are not back-filled and show as "not recorded".
+
+## Verification status (be careful what this does and does not show)
+
+- **Local, PostgreSQL 16:** after each of the six changes, the replayed baseline was compared with "previous schema + the migration". The fingerprints/function definitions matched, and each migration could be run twice.
+  Latest local replay counts: columns 211, constraints 135, indexes 87, policies 27, triggers 19, functions 16, rls 22, table_grants 84.
+  The counts and hashes written in the first version of this file (columns 203, constraints 131, indexes 86, policies 26, triggers 17, functions 11, rls 21, table_grants 83) were correct for the 25 November snapshot only and are obsolete.
+- **Live database:** the 25 November snapshot was compared with the live database at that time and matched. Since then the baseline was extended by hand for the player erasure migration (2 December, recorded as applied in the older project notes) and the six migrations above.
+  The live project was last seen INACTIVE (15 December), so **it is not verified that any of the six migrations is applied live, and the fingerprint was not compared with live after them.**
+  Do not read this file as saying they are applied.
+- **CI (PostgreSQL 17):** the changes have not been pushed, so the CI workflows have **not** run the new tests. Local PostgreSQL 16 results are not CI results.
+
+## Tests and test environment
+
+`scripts/replay_baseline.sh` loads `supabase/baseline/0*.sql` (including the CI-only stubs), then `supabase/tests/ci_fixture.sql` (a tiny pilot rubric used only by the tests; never applied to a live database), then runs
+11 rolled-back tests in this order: `report_creation_guard`, `report_history_protection`, `report_status_authorization`, `session_completion_rules`, `session_transition_rules`,
+`player_erasure`, `player_profile_status`, `public_report_basis`, `observation_information_type`, `report_observation_types`, `session_rubric_position`. Each test ends with `RAISE EXCEPTION '<NAME>_TESTS_PASSED'`, so it rolls back; any other outcome fails the run.
+Locally 11/11 passed on PostgreSQL 16.
+
+Requirements:
+- An **empty, disposable** PostgreSQL database (CI uses `postgres:17` in `.github/workflows/db-baseline-tests.yml`) and the `PGHOST`/`PGUSER`/`PGDATABASE` variables. Never point it at a real project.
+- A role that can create roles and schemas (the stubs create `anon`, `authenticated`, `service_role` and `auth`).
+- Guard triggers restrict only the `authenticated`/`anon` roles. The tests therefore use `set local role authenticated` with `request.jwt.claims`; a test run as the maintenance user would not exercise the guards.
+
+`scouting_session_immutability_test.sql` is meant for the live project and is **not** part of the replay loop. For an existing database, run a migration and its test in one transaction as described in `KURULUM.md` (the test of a new function cannot run before its migration).
+
+## Rule for new migrations
+
+Every new migration must also update the baseline (and, if needed, the replay script and tests), or the fingerprint comparison with the live database will show drift.

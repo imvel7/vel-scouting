@@ -1,7 +1,50 @@
 # Vel Scouting — Proje Yol Haritası v1.0
 
-**Tarih:** 10 Kasım 2026  
+**Tarih:** 10 Kasım 2026 (son güncelleme: 26 Aralık 2026 — güncel durum için §0)  
 **Durum:** Metodoloji temeli oluşturuldu. Güncel ürün yönü: özel scouting video/maç kaynak sistemi ile kamuya açık raporlama alanını kesin biçimde ayırmak.
+
+## 0. Güncel durum (26 Aralık 2026)
+
+> Bu bölüm aşağıdaki tarihsel kayıtların önüne geçer. §1–§44 kayıtların yazıldığı günkü durumu anlatır; özellikle §2–§6'daki plan ve "Bekliyor" durumları eskidir. Kodla çelişen bir ifade görürsen bu bölüm ve kod esastır.
+
+### Altı geliştirme ve bir düzeltme — ne yapıldı, nerede doğrulandı
+
+Hepsi `/home/claude/vel-scouting` çalışma ağacında yapıldı ve yerel bir dalda commit'lendi; **GitHub'a gönderilmedi (push edilmedi), canlı Supabase'e uygulanmadı.**
+
+| # | Geliştirme | Migration | Kodda | Yerel test | CI | Canlı |
+|---|---|---|---|---|---|---|
+| 1 | Oyuncu profili yayınlama (`draft/published/archived`, yalnız yönetici, geçersiz geçişler reddedilir) | `20261215083500` | Evet | Evet | Çalışmadı | Uygulanmadı / doğrulanmadı |
+| 2 | Herkese açık sayfada metodoloji ve kanıt şeffaflığı (dayanak, A/B/C açıklaması, sınırlamalar) | `20261223080000` | Evet | Evet | Çalışmadı | Uygulanmadı / doğrulanmadı |
+| 3 | Rubrik durumunun (pilot/etkin/kullanım dışı) raporlarda gösterilmesi, pilot uyarısı | `20261224090000` | Evet | Evet | Çalışmadı | Uygulanmadı / doğrulanmadı |
+| 4 | Sabit "v0.8" ifadelerinin kaldırılması; sürümler veriden gelir | Yok (yalnız `index.html`) | Evet | Evet | Çalışmadı | Yayınlanmadı |
+| 5 | Oturum akışı: rubriğin oyuncu mevkisine göre süzülmesi, oturum ayrıntısı, pilot verisi işareti, gözlem türü | `20261224120000` | Evet | Evet | Çalışmadı | Uygulanmadı / doğrulanmadı |
+| 6 | Rapor anlık görüntüsü ve geçmişinde gözlem türleri; herkese açık sayfada tür sayıları | `20261225090000` | Evet | Evet | Çalışmadı | Uygulanmadı / doğrulanmadı |
+| 7 | (Regresyon sonrası) Rubrik–mevki eşleşmesinin veritabanında zorunlu kılınması | `20261226190000` | Evet | Evet | Çalışmadı | Uygulanmadı / doğrulanmadı |
+
+"Yerel test": PostgreSQL **16** ile `scripts/replay_baseline.sh` (11 DB testi, 11/11) ve `node --test tests/*.test.mjs` (71/71; sahte Supabase istemcisiyle, gerçek veritabanına karşı değil). CI PostgreSQL **17** kullanır ve bu değişiklikleri henüz görmedi. Arayüz yalnızca sahte veriyle doğrulandı; gerçek personel hesabıyla denenmedi.
+
+### Bilerek ve açıkça tamamlanmamış olanlar
+
+1. **Pilot uygulama yapılmadı.** Bu depoda tamamlanmış bir gerçek maç değerlendirmesi veya pilot puanı kaydı yoktur. Davinson Sánchez pilotu için yalnızca hazırlık kayıtları vardır (`pilot/` ve §10–§14: maç, oyuncu-maç bağlantısı, video kaynağı, taslak oturum kayıtları ve gözlem rehberleri).
+2. **Üç bağımsız değerlendiricili güvenilirlik çalışması ve kalibrasyon yapılmadı.** Kalibrasyon protokolü yalnızca belgedir (`methodology/VEL_SCORING_ANCHORS_CALIBRATION_PROTOCOL_v1.0.md`). Stoper rubriği veritabanında `pilot` durumundadır; hiçbir rubrik `active` yapılmadı ve kalibrasyonu tamamlanmış gibi gösterilmemelidir.
+3. **Metodoloji saha verileriyle doğrulanmadı.** 37 stoper kriteri, ağırlıklar ve çıpalar mantıksal tutarlılık denetiminden geçti (§2), gerçek maçlarda sınanmadı. Bu belgelerde değişiklik yapılmadı.
+4. **Canlı ortam doğrulanmadı.** Supabase projesinin son bilinen durumu 15 Aralık 2026'da `INACTIVE` (duraklatılmış) idi; sonrasında yeniden sorgulanmadı. Altı geliştirmenin ve düzeltmenin migration'ları canlıya uygulanmadı, canlı şema parmak izi karşılaştırması yapılmadı, panelin yeni işlevleri gerçek personel hesabıyla tarayıcıda denenmedi, CI yeni testleri çalıştırmadı.
+5. **Yayınlanmış gerçek rapor durumu.** §41'e göre yayın testi bilerek ertelenmişti ve `ZZ-TEST` raporu `review` durumundaydı; sonrasında yayınlanmış gerçek bir rapor kaydı bu depoda yoktur. Canlıdaki güncel durum doğrulanamadı. Pilot tamamlanmadan puanlı bir raporun yayınlanıp yayınlanmayacağı proje sahibinin yayın politikası kararıdır.
+
+### Diğer açık işler
+- **Rubrik–mevki eşleşmesi** artık veritabanında da zorunlu (`20261226190000`, 26 Aralık 2026; yerelde doğrulandı, canlıya uygulanmadı). Yalnızca `centre_back` ↔ `CB` eşleşmesi tanımlıdır; başka bir mevki grubunun rubriği eklenirken eşleşmesi ayrıca migration ile eklenmelidir, aksi halde oturum açılamaz (kapalı varsayılan). Canlıda mevcut oturum varsa KURULUM'daki salt okunur kontrol sorgusuyla bakılmalıdır.
+
+- **Baseline'da tohum veri yok:** stoper rubriği (kategori, kriter, çıpa) yalnızca `20261110174605` migration'ında; boş projede kullanılabilir bir tohum betiği yazılmalı. Baseline'ın boş bir Supabase projesinde denenmesi de yapılmadı (yalnız boş PostgreSQL + CI stub'ları).
+- **Rubrik durumunu değiştirecek panel işlemi yok.** Durum SQL ile değişir; "kalibrasyon tamamlandı" demenin ölçütü bir metodoloji kararıdır ve henüz tanımlanmadı. Herkese açık sayfadaki sabit "pilot henüz gerçekleştirilmedi" metni, bir rubrik `active` olduğunda güncellenmeli.
+- **Rubrik durumu anlık görüntüye kopyalanmıyor:** sayfa rubriğin güncel durumunu gösterir, raporun oluşturulduğu andakini değil. `20261225090000` öncesi rapor sürümlerinde gözlem türü kaydı yoktur ve geriye dönük doldurulmaz.
+- **Gözlem metinleri ve istatistik kaynak adları** anlık görüntüde saklanır ama herkese açık değildir (yalnız tür sayıları gösterilir). Kamuya açılması bir yayın politikası kararıdır.
+- **Editör, yayındaki profilin durum dışı alanlarını** hâlâ düzenleyebilir (önceden de böyleydi; karar bekliyor).
+- **Kalan altı pozisyon grubu:** metodoloji belgeleri vardır, çıpalar taslaktır, veritabanında rubrikleri yoktur; uzman onayı/kalibrasyon olmadan canlıya alınmaz.
+- **Genç oyuncu verisi** ve hukuki/KVKK değerlendirmesi: `vision/afriskaut_open_data/YOUTH_DATA_COMPLIANCE_CHECKLIST.md` kapıları (G1–G6) açık; gerçek genç oyuncu verisi kapı G5 geçilmeden Supabase'e girmez.
+- **Eski belge:** `PROJECT_STATUS.md` 2 Aralık tarihlidir (test sayıları ve sıradaki işler eskidir); bu görevde güncellenmedi. `supabase/baseline/README.md` içindeki ilk parmak izi sayıları da eskidir (yeni sayılar aynı dosyada, sonraki notlardadır).
+- **Kapsamlı son regresyon ve genel inceleme henüz yapılmadı;** altı geliştirme ve düzeltme henüz GitHub'a gönderilmedi (push edilmedi). Migration'ların canlıya sırayla uygulanması için `KURULUM.md` §2B.
+
+---
 
 ## 1. Proje hedefi ve ürün ilkeleri
 
@@ -20,6 +63,8 @@ Temel ilkeler:
 
 ## 2. Şu ana kadar tamamlananlar
 
+> *Tarihsel plan/kayıt (Kasım 2026). Güncel durum için §0.*
+
 - Ortak değerlendirme çerçevesi v1.0 oluşturuldu.
 - Stoper, bek/kanat bek, ön libero/merkez orta saha, hücumcu orta saha/10 numara, kanat, santrfor ve kaleci metodoloji dokümanları hazırlandı.
 - Pozisyon ve rol sınırları dokümante edildi.
@@ -30,6 +75,8 @@ Temel ilkeler:
 **Önemli:** Bunlar dokümantasyon ve mantıksal tutarlılık kontrolleridir. Henüz gerçek maç üzerinde pilot yapılmış veya iki değerlendirici arasında kalibrasyon kanıtlanmış değildir.
 
 ## 3. Aşamalı devam planı
+
+> *Tarihsel plan/kayıt (Kasım 2026). Güncel durum için §0.*
 
 ### Aşama 1 — Stoper pilotunu hazırlama
 
@@ -146,6 +193,8 @@ Yayın politikası:
 
 ## 4. Öncelik sırası ve karar kapıları
 
+> *Tarihsel plan/kayıt (Kasım 2026). Güncel durum için §0.* Aşağıdaki "Bekliyor" durumları 10 Kasım tarihlidir.
+
 | Öncelik | İş | Durum |
 |---|---|---|
 | 1 | Stoper pilot gözlem şablonunu oluştur | Tamamlandı — v1.0 hazır; maçta test edilmedi |
@@ -162,6 +211,8 @@ Yayın politikası:
 
 ## 5. Şu anki somut sonraki adım
 
+> *Tarihsel plan/kayıt (Kasım 2026). Güncel durum için §0.*
+
 **Vel Scouting Stoper Pilot Gözlem Şablonu v1.0** hazırlandı: [şablonu aç](pilot/VEL_CENTRE_BACK_PILOT_OBSERVATION_TEMPLATE_v1.0.md). Tek bir platforma bağlı kalmamak için [Open Match Library Kaynak Haritası v1.0](video-sources/VEL_OPEN_MATCH_LIBRARY_SOURCE_MAP_v1.0.md) hazırlandı. FIFA+, Premier League Archive, Football Archive, TFF, UEFA.tv ve profesyonel Hudl Wyscout katmanları farklı işlevleriyle ayrıldı. Davinson Sánchez için [video kaynağı denetimi 01](pilot/VEL_DAVINSON_SANCHEZ_VIDEO_SOURCE_AUDIT_01.md) hazırlandı. Galatasaray 5–2 Juventus, UEFA.tv'de tam maç olarak listeleniyor, Sánchez ilk 11'deydi ve kullanıcı kaydı Türkiye'den bulduğunu doğruladı. Kesintisizlik, oyuncu dakika aralığı ve gözlem kalitesi pilot sırasında kaydedilecek. İlk yarı için resmî olay zaman çizelgesine ve gözlem sorularına dayalı [ilk yarı rehberi](pilot/CB-GS-JUV-20260217_FIRST_HALF_GUIDE.md) hazırlandı. Galatasaray 1–2 Villarreal için bulunan ücretsiz tam maç videosu ise Sánchez'in oynamaması nedeniyle pilot açısından elendi. Maçın resmî istatistikleri ve oyuncu katılım verileri için [veri notu 01](pilot/VEL_DAVINSON_SANCHEZ_MATCH_DATA_NOTE_01.md) hazırlandı. Bu not video gözlemi veya kriter puanlaması değildir; tam maç görüntüsünün görsel incelenmesi ayrı bir adımdır.
 
 Bu yol haritası yaşayan bir belgedir. Her aşama tamamlandığında durum, kanıt ve alınan kararlar güncellenecektir.
@@ -170,6 +221,8 @@ Bu yol haritası yaşayan bir belgedir. Her aşama tamamlandığında durum, kan
 ---
 
 ## 6. Güncel ürün yönü — Özel Scouting Video Sistemi (10 Kasım 2026)
+
+> *Tarihsel plan/kayıt (Kasım 2026). Güncel durum için §0.* Ürün kararı (video herkese açık değildir) geçerlidir; uygulama sırası tablosundaki durumlar eskidir.
 
 Ürün kararı güncellendi: Vel Scouting bir maç izleme veya video yayın platformu olmayacaktır. Maç görüntüleri yalnızca yetkilendirilmiş scouting ekibinin değerlendirme çalışmaları için kullanılacaktır. Kamuya açık sitede video oynatıcı, özel video URL'si, ham gözlem veya özel kaynak notu bulunmayacaktır.
 
@@ -1129,3 +1182,11 @@ Browser test finding 3 (a scout must write a rationale on all 37 criteria rows):
 ## 44. Player erasure (2 December 2026)
 
 Decision (delegated by the owner, "whichever is most sensible"): hard erasure rather than anonymisation. Anonymisation would leave identity traces in free text and in the append-only report snapshots, and the history guards block editing those anyway; erasure satisfies both readings of a deletion request. Migration `20261202111949_player_erasure` (applied live): `public.erase_player(player_id, confirm_name)` is admin-only and deletes the player's reports, report versions, report/session links, sessions, scores, observations, session videos, player-match links and the player, in one transaction; matches, clubs, videos and rubrics stay. A data-less row (counts and time) goes to `player_erasure_log` (admin-readable). The five history guards allow deletes only through `private.erasure_active()`: true only when the transaction flag `vel.erasure` is on **and** the current user is not an API role, so a user cannot forge the flag (tested). Rolled-back live test before applying: 13/13 (editor blocked, anonymous blocked, forged flag blocked for report and session, wrong name, unknown player, full chain erased including a published report and a locked session, bystander player untouched, log row, guards still on afterwards). The same test runs in CI on a clean database (`supabase/tests/player_erasure_test.sql`); baseline updated and fingerprint-identical to live (8/8). Panel: admins see "Kalıcı sil" on each player, must type the exact name, and get a count of what was removed (`tests/admin_erase_player.test.mjs`; 32 Node tests pass; the button was not clicked in a browser). Open: legal timing for erasure requests and Supabase backups (checklist Q7).
+
+## 45. Altı geliştirme ve belge güncellemesi (15–26 Aralık 2026)
+
+Ayrıntılı durum tablosu §0'dadır. Kısa kayıt: oyuncu profili yayınlama kuralları (`20261215083500`), herkese açık sayfada dayanak bilgisi ve sınırlamalar (`20261223080000`), rubrik durumu ve pilot uyarısı (`20261224090000`), sabit sürüm ifadelerinin veriye bağlanması, oturum akışının tamamlanması ve gözlem türü (`20261224120000`), rapor anlık görüntüsünde gözlem türleri (`20261225090000`). Her biri için DB testi ve Node testi eklendi; bilerek bozulmuş sürümlerle testlerin hatayı yakaladığı denendi. Hiçbiri GitHub'a gönderilmedi veya canlıya uygulanmadı. `README.md` ve `KURULUM.md` bu duruma göre yeniden yazıldı. Metodoloji, kriterler, ağırlıklar, çıpalar, puanlama hesabı ve `analytical_inference` değeri değiştirilmedi.
+
+### 45a. Rubrik–mevki eşleşmesi veritabanında (26 Aralık 2026)
+
+Regresyonda, eşleşmenin yalnızca panelde denetlendiği görüldü (API ile stoper rubriği kaleci oyuncuya verilebiliyordu). `20261226190000_enforce_session_rubric_position.sql`: `scouting_sessions` üzerinde INSERT ve `player_id`/`rubric_version_id` güncellemelerinde tetikleyici; yalnızca `authenticated`/`anon` için; `centre_back` ↔ `CB` (+ panel ile aynı takma adlar), kayıtsız mevki ve eşleşmesiz grup reddedilir (`23514`). Mevcut oturum ve raporlar değişmedi. Test: `supabase/tests/session_rubric_position_test.sql` (editör ve yönetici ayrı ayrı; 5 bilerek bozulmuş sürüm yakalandı) ve Node testleri (panel ile SQL aynı takma ad listesi). Panelde eşleşmesi olmayan rubrik grupları da artık seçilemez. Hiçbiri GitHub'a gönderilmedi veya canlıya uygulanmadı.
