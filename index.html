@@ -60,6 +60,15 @@
     @media(max-width:900px){.feature-grid{grid-template-columns:repeat(2,1fr)}.filter-grid{grid-template-columns:repeat(2,1fr)}.facts{grid-template-columns:repeat(2,1fr)}}
     @media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:28px}.hero{padding:60px 0 48px}.player-grid{grid-template-columns:repeat(2,1fr)}.weight-grid{grid-template-columns:repeat(3,1fr)}.roles{grid-template-columns:repeat(2,1fr)}.about-grid{grid-template-columns:1fr;gap:18px}.footer-grid{grid-template-columns:1fr}.navlinks{gap:18px;order:3;width:100%;overflow-x:auto;padding-bottom:10px}.nav-actions{order:2}.nav{padding-top:8px}}
     @media(max-width:560px){.wrap{width:min(var(--max),calc(100% - 28px))}.brand{font-size:12px;gap:8px}.hero h1{font-size:38px}.hero-copy{font-size:14px}.hero-search{flex-direction:column}.hero-meta{gap:18px}.meta-item{min-width:100px}.section{padding:50px 0}.section-head{display:block}.section-intro{margin-top:13px}.player-grid{grid-template-columns:1fr}.feature-grid{grid-template-columns:1fr}.filter-grid{grid-template-columns:1fr}.filter-grid .wide{grid-column:auto}.weight-grid{grid-template-columns:repeat(2,1fr)}.roles{grid-template-columns:1fr 1fr}.ne-na{grid-template-columns:1fr}.report-score .big{font-size:36px}.btn{padding:12px 15px}}
+    .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.tile{display:block;border:1px solid var(--line);background:linear-gradient(145deg,#172633,#111c26);padding:22px}.tile:hover{border-color:#648e89}.tile strong{display:block;font-size:34px;letter-spacing:-.04em;color:var(--accent2)}.tile b{display:block;margin-top:4px;font-size:15px}.tile span{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+    .list{display:flex;flex-direction:column;gap:10px}.row{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;border:1px solid var(--line);background:var(--panel);padding:14px 16px}.row:hover{border-color:#648e89}.row .t{font-weight:700}.row .s{color:var(--muted);font-size:12px;margin-top:2px}.row .r{text-align:right;font-weight:700;color:var(--accent2);white-space:nowrap}
+    .entity-card{background:linear-gradient(145deg,#172633,#111c26);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:4px}.entity-card:hover{border-color:#648e89}.entity-card h3{margin:8px 0 2px;font-size:19px;letter-spacing:-.02em}.entity-card .player-sub{margin-bottom:6px}
+    .page-head{margin-bottom:22px}.page-head h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.04em;margin:6px 0 10px}.page-head p{color:var(--muted);max-width:720px;margin:0}
+    .scoreline{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;text-align:center;padding:10px 0}.scoreline .team{font-size:20px;font-weight:700}.scoreline .big{font-size:40px;font-weight:800;letter-spacing:-.04em;color:var(--accent2)}
+    .more{display:block;margin:16px auto 0}
+    .linkcell{color:var(--accent)}.linkcell:hover{text-decoration:underline}
+    @media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){.tiles{grid-template-columns:1fr 1fr}.tile strong{font-size:28px}.row{grid-template-columns:1fr}.row .r{text-align:left}.scoreline .team{font-size:16px}}
   </style>
 </head>
 <body>
@@ -69,7 +78,7 @@
     <div class="wrap nav">
       <a class="brand" href="#/" aria-label="Vel Scouting ana sayfa"><span class="brand-mark" aria-hidden="true">V</span><span>VEL SCOUTING<small>INDEPENDENT PLAYER ANALYSIS</small></span></a>
       
-      <nav class="navlinks" aria-label="Ana menü"><a href="#/" data-home="top">Ana sayfa</a><a href="#/" data-home="players">Oyuncu keşfi</a><a href="#/" data-home="platform">Platform</a><a href="#/" data-home="method">Metodoloji</a><a href="#/" data-home="about">Hakkında</a></nav><div class="nav-actions"><a class="btn primary" href="admin.html" id="login-link">Giriş yap</a></div>
+      <nav class="navlinks" aria-label="Ana menü"><a href="#/" data-nav="home">Ana sayfa</a><a href="#/oyuncular" data-nav="players">Oyuncular</a><a href="#/kulupler" data-nav="clubs">Kulüpler</a><a href="#/ligler" data-nav="leagues">Ligler</a><a href="#/maclar" data-nav="matches">Maçlar</a><a href="#/metodoloji" data-nav="method">Metodoloji</a><a href="#/" data-home="about">Hakkında</a></nav><div class="nav-actions"><a class="btn primary" href="admin.html" id="login-link">Giriş yap</a></div>
     </div>
   </header>
   <div class="wrap" style="margin-top:12px"><div class="status warn hidden" id="offline-banner" role="status">Ağ bağlantısı kesildi. Bağlantı gelince veriler yeniden yüklenebilir.</div></div>
@@ -95,11 +104,24 @@
       </div>
     </section>
 
+    <section class="section" id="explore">
+      <div class="wrap">
+        <div class="section-head"><div><div class="eyebrow">Explore</div><h2>Platformu keşfedin</h2></div><p class="section-intro">Sayılar yalnızca herkese açık olarak yayınlanmış kayıtlardan hesaplanır. Veri yoksa sıfır veya "—" görünür; hiçbir değer varsayılmaz.</p></div>
+        <div class="tiles" id="tiles">
+          <a class="tile" href="#/oyuncular"><strong id="tile-players">—</strong><b>Oyuncular</b><span>Mevki, ülke, kulüp ve kanıt düzeyine göre ara</span></a>
+          <a class="tile" href="#/kulupler"><strong id="tile-clubs">—</strong><b>Kulüpler</b><span>Kulüp profilleri ve oyuncuları</span></a>
+          <a class="tile" href="#/ligler"><strong id="tile-leagues">—</strong><b>Lig ve organizasyonlar</b><span>Müsabaka ve sezon kayıtları</span></a>
+          <a class="tile" href="#/maclar"><strong id="tile-matches">—</strong><b>Maçlar</b><span>Değerlendirilen müsabakalar</span></a>
+        </div>
+        <div id="latest-reports" style="margin-top:22px"></div>
+      </div>
+    </section>
+
     <section class="section" id="players">
       <div class="wrap">
         <div class="section-head">
           <div><div class="eyebrow">Player discovery</div><h2>Oyuncu keşfi</h2></div>
-          <p class="section-intro">Liste, veritabanındaki herkese açık kayıtlarla canlı olarak oluşturulur. Yaş, lig ve istatistik bilgisi herkese açık veride bulunmadığı için bu alanlarda filtre sunulmaz.</p>
+          <p class="section-intro">Liste, veritabanındaki herkese açık kayıtlarla canlı olarak oluşturulur. Kesin yaş gizlilik nedeniyle yayınlanmaz; yaş kategorisi ve lig, oyuncunun kayıtlı maçlarından gelir ve maç kaydı olmayan oyuncularda boştur.</p>
         </div>
         <details class="filters" id="filters" open>
           <summary><span>Ara ve filtrele</span><span id="filter-count" aria-hidden="true"></span></summary>
@@ -109,9 +131,11 @@
             <div><label for="position">Mevki</label><select class="field" id="position"><option value="">Tüm mevkiler</option></select></div>
             <div><label for="f-foot">Ayak tercihi</label><select class="field" id="f-foot"><option value="">Fark etmez</option></select></div>
             <div><label for="f-club">Kulüp</label><select class="field" id="f-club"><option value="">Tüm kulüpler</option></select></div>
+            <div><label for="f-age">Yaş kategorisi (maç kaydı)</label><select class="field" id="f-age"><option value="">Tümü</option></select></div>
+            <div><label for="f-comp">Lig / organizasyon</label><select class="field" id="f-comp"><option value="">Tümü</option></select></div>
             <div><label for="f-assess">Değerlendirme durumu</label><select class="field" id="f-assess"><option value="">Tümü</option><option value="with_report">Yayınlanmış raporu olan</option><option value="without_report">Raporu henüz olmayan</option><option value="with_rating">Genel puanı olan</option></select></div>
             <div><label for="f-grade">Kanıt düzeyi</label><select class="field" id="f-grade"><option value="">Tümü</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div>
-            <div><label for="f-sort">Sıralama</label><select class="field" id="f-sort"><option value="name">Ada göre</option><option value="rating">Genel puana göre</option><option value="report_date">Rapor tarihine göre</option></select></div>
+            <div><label for="f-sort">Sıralama</label><select class="field" id="f-sort"><option value="name">Ada göre</option><option value="rating">Genel puana göre</option><option value="report_date">Rapor tarihine göre</option><option value="matches">Kayıtlı maç sayısına göre</option><option value="height">Boya göre</option></select></div>
           </div>
           <div class="filter-foot"><span id="result-count" aria-live="polite"></span><button class="btn small" type="button" id="filter-reset">Filtreleri temizle</button></div>
         </details>
@@ -180,7 +204,7 @@
   <footer class="footer"><div class="wrap">
     <div class="footer-grid">
       <div><div class="brand" style="margin-bottom:10px"><span class="brand-mark" aria-hidden="true">V</span><span>VEL SCOUTING</span></div><p style="margin:0;max-width:360px">Bağımsız futbol analizi. Kanıt, varsayımdan önce gelir. Platform pilot aşamasındadır; puanlar doğrulanmış bir performans ölçütü olarak yorumlanmamalıdır.</p></div>
-      <div><h4>Platform</h4><ul><li><a href="#/" data-home="players">Oyuncu keşfi</a></li><li><a href="#/" data-home="method">Metodoloji</a></li><li><a href="admin.html">Personel girişi</a></li></ul></div>
+      <div><h4>Platform</h4><ul><li><a href="#/oyuncular">Oyuncular</a></li><li><a href="#/kulupler">Kulüpler</a></li><li><a href="#/ligler">Ligler</a></li><li><a href="#/maclar">Maçlar</a></li><li><a href="#/metodoloji">Metodoloji</a></li><li><a href="admin.html">Personel girişi</a></li></ul></div>
       <div><h4>Veri ve gizlilik</h4><ul><li>Doğum tarihi ve taslaklar herkese açık değildir</li><li>Gözlem metinleri herkese açık değildir</li><li>Yayınlanmış raporlar sürümlenir, geçmiş değiştirilmez</li></ul></div>
     </div>
     <div class="footer-base"><span>© <span id="year"></span> VEL SCOUTING</span><span>Independent football analysis · Evidence over assumptions</span></div>
@@ -300,7 +324,9 @@
         countries: uniq(players.map((p) => [lc(p.nationality), String(p.nationality ?? '').trim()])),
         positions: uniq(players.map((p) => [positionKey(p.main_position), positionLabel(p.main_position)])),
         feet: uniq(players.map((p) => [lc(p.preferred_foot), footLabel(p.preferred_foot)])),
-        clubs: uniq(players.map((p) => [lc(p.clubs?.name), String(p.clubs?.name ?? '').trim()]))
+        clubs: uniq(players.map((p) => [lc(p.clubs?.name), String(p.clubs?.name ?? '').trim()])),
+        ages: uniq(players.flatMap((p) => (p.ageKeys || []).map((k) => [k, k.toLocaleUpperCase('tr')]))),
+        comps: uniq(players.flatMap((p) => (p.comps || []).map((c) => [c.id, c.name])))
       };
     }
     function filterPlayers(players, reportsByPlayer, f) {
@@ -312,6 +338,8 @@
         if (f.position && positionKey(p.main_position) !== f.position) return false;
         if (f.foot && lc(p.preferred_foot) !== f.foot) return false;
         if (f.club && lc(p.clubs?.name) !== f.club) return false;
+        if (f.age && !(p.ageKeys || []).includes(f.age)) return false;
+        if (f.comp && !(p.comps || []).some((c) => c.id === f.comp)) return false;
         if (f.assess === 'with_report' && !r) return false;
         if (f.assess === 'without_report' && r) return false;
         if (f.assess === 'with_rating' && !(r && r.general_rating !== null && r.general_rating !== undefined)) return false;
@@ -326,17 +354,35 @@
         const rt = (p) => { const v = reportsByPlayer.get(p.id)?.general_rating; return v === null || v === undefined ? null : Number(v); };
         return arr.sort((a, b) => (rt(b) ?? -Infinity) - (rt(a) ?? -Infinity) || name(a, b));
       }
+      if (by === 'matches') return arr.sort((a, b) => (b.matchCount || 0) - (a.matchCount || 0) || name(a, b));
+      if (by === 'height') return arr.sort((a, b) => (b.height_cm ?? -1) - (a.height_cm ?? -1) || name(a, b));
       if (by === 'report_date') {
         const dt = (p) => reportsByPlayer.get(p.id)?.report_date || '';
         return arr.sort((a, b) => dt(b).localeCompare(dt(a)) || name(a, b));
       }
       return arr.sort(name);
     }
-    // '#/oyuncu/<uuid>' -> player view; anything else -> home (with an optional section). Never trusts the id format.
+    // '#/oyuncu|kulup|lig|mac/<uuid>' -> detail view; '#/oyuncular|kulupler|ligler|maclar|metodoloji' -> list view; anything else -> home.
+    // Never trusts the id format.
+    const DETAIL_VIEWS = { oyuncu: 'player', kulup: 'club', lig: 'league', mac: 'match' };
+    const LIST_VIEWS = { oyuncular: 'players', kulupler: 'clubs', ligler: 'leagues', maclar: 'matches', metodoloji: 'method' };
     function parseRoute(hash) {
-      const m = /^#\/oyuncu\/([^/?#]+)\/?$/.exec(String(hash || ''));
-      if (m) return UUID_RE.test(m[1]) ? { view: 'player', id: m[1].toLowerCase() } : { view: 'notfound' };
+      const h = String(hash || '');
+      const m = /^#\/(oyuncu|kulup|lig|mac)\/([^/?#]+)\/?$/.exec(h);
+      if (m) return UUID_RE.test(m[2]) ? { view: DETAIL_VIEWS[m[1]], id: m[2].toLowerCase() } : { view: 'notfound' };
+      const l = /^#\/(oyuncular|kulupler|ligler|maclar|metodoloji)\/?$/.exec(h);
+      if (l) return { view: LIST_VIEWS[l[1]] };
       return { view: 'home' };
+    }
+    const MATCH_STATUS_LABELS = { scheduled: 'Planlandı', completed: 'Oynandı', cancelled: 'İptal edildi' };
+    function fmtDate(v) { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    // A score exists only when both numbers were recorded; otherwise null (never "0 – 0").
+    function scoreText(m) { const h = m?.home_score, a = m?.away_score; return Number.isInteger(h) && Number.isInteger(a) ? h + ' – ' + a : null; }
+    function matchTitle(m, clubs) { const n = (id) => clubs.get(id)?.name || 'Takım bilgisi yok'; return n(m.home_club_id) + ' – ' + n(m.away_club_id); }
+    // Newest first; matches without a date go last.
+    function sortMatches(list, dir = 'desc') {
+      const t = (m) => { const x = m.match_date ? Date.parse(m.match_date) : NaN; return Number.isNaN(x) ? null : x; };
+      return list.slice().sort((a, b) => { const x = t(a), y = t(b); if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1; return dir === 'asc' ? x - y : y - x; });
     }
     // Public pages never show a rating without data: a null rating is "no score", not zero.
     function ratingText(v) { return v === null || v === undefined ? null : String(v); }
@@ -346,6 +392,9 @@
     let allReportsByPlayer = new Map();
     let basisByReport = new Map();
     let loaded = false;
+    // Club / competition / match context (read-only, only what the database exposes for published players).
+    let clubsById = new Map(), compsById = new Map(), seasonsById = new Map(), matchesById = new Map(), pmByPlayer = new Map(), pmByMatch = new Map();
+    let matchesOk = false, clubsOk = false, matchRows = [];
     $('year').textContent = new Date().getFullYear();
 
     const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -357,7 +406,7 @@
       el.innerHTML = `<option value="">${esc(firstLabel)}</option>` + options.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
       if ([...el.options].some((o) => o.value === keep)) el.value = keep;
     }
-    const filterIds = { q: 'search', country: 'f-country', position: 'position', foot: 'f-foot', club: 'f-club', assess: 'f-assess', grade: 'f-grade' };
+    const filterIds = { q: 'search', country: 'f-country', position: 'position', foot: 'f-foot', club: 'f-club', age: 'f-age', comp: 'f-comp', assess: 'f-assess', grade: 'f-grade' };
     const readFilters = () => Object.fromEntries(Object.entries(filterIds).map(([k, id]) => [k, $(id).value]));
 
     function renderPlayers() {
@@ -416,29 +465,208 @@
       const factHtml = facts.map(([l, v]) => `<div class="fact"><span>${esc(l)}</span><strong>${v ? esc(v) : `<span class="basis-missing">${esc(MISSING_TEXT)}</span>`}</strong></div>`).join('');
       const rating = ratingText(latest?.general_rating);
       root.innerHTML = `<div class="crumbs"><a href="#/">← Oyuncu keşfi</a> / ${esc(p.full_name)}</div>
-        <div class="profile-head"><div><div class="eyebrow">Yayınlanmış oyuncu profili</div><h1 id="profile-title" tabindex="-1">${esc(p.full_name)}</h1><div class="player-sub">${esc(club?.name || 'Kulüp bilgisi yok')}${p.nationality ? ' · ' + esc(p.nationality) : ''}</div></div>
+        <div class="profile-head"><div><div class="eyebrow">Yayınlanmış oyuncu profili</div><h1 id="profile-title" tabindex="-1">${esc(p.full_name)}</h1><div class="player-sub">${club?.id && clubsById.has(club.id) ? clubLink(club.id) : esc(club?.name || 'Kulüp bilgisi yok')}${p.nationality ? ' · ' + esc(p.nationality) : ''}</div></div>
         <div class="report-score" style="margin:0"><div class="big">${rating !== null ? esc(rating) + '<small> / 10</small>' : '—<small> puan yok</small>'}</div>${latest?.evidence_grade ? `<span class="evidence-tag">Kanıt ${esc(latest.evidence_grade)}</span>` : ''}</div></div>
         <div class="facts">${factHtml}</div>
         <div class="card"><h2>Puanlama özeti</h2>${latest ? `<p style="margin:0;color:#c1cdd5;font-size:14px">${reps.length} yayınlanmış rapor. Son rapor: ${esc(latest.report_date || 'tarih yok')}. Genel puan ${rating !== null ? esc(rating) + ' / 10' : 'üretilmedi'}; kanıt düzeyi ${esc(latest.evidence_grade || 'atanmadı')}.</p>` : '<p class="basis-note" style="margin:0">Bu oyuncu için henüz yayınlanmış scout raporu yok. Değerlendirme durumu: beklemede. Puan tahmin edilmez.</p>'}</div>
+        ${matchHistoryCard(p)}
         ${reps.map(reportCard).join('')}
-        <div class="card unavail"><h2>Veri durumu ve güncellik</h2><ul><li>Profil son güncelleme: ${esc(String(p.updated_at || '').slice(0, 10) || MISSING_TEXT)}</li><li>Oyuncu geçmişi, maç geçmişi ve istatistikler: herkese açık veri yok (kaynak verisi personel alanındadır; kaynak ve lisans koşullarına tabidir).</li><li>Yaş: herkese açık veride yer almaz (gizlilik).</li><li>Rapor başına veri kaynağı: değerlendirme dayanağı bölümünde maç sayısı ve kanıt düzeyi olarak gösterilir.</li></ul></div>`;
+        <div class="card unavail"><h2>Veri durumu ve güncellik</h2><ul><li>Profil son güncelleme: ${esc(String(p.updated_at || '').slice(0, 10) || MISSING_TEXT)}</li><li>Maç kayıtları Vel kayıtlarından gelir (yukarıda). Gol, pas gibi ayrıntılı istatistikler ve üçüncü taraf kaynak verileri herkese açık değildir; kaynak ve lisans koşullarına tabidir.</li><li>Yaş: herkese açık veride yer almaz (gizlilik).</li><li>Rapor başına veri kaynağı: değerlendirme dayanağı bölümünde maç sayısı ve kanıt düzeyi olarak gösterilir.</li></ul></div>`;
+      fillPlayerMatches(p);
       return p.full_name;
     }
 
+    // ---------------------------------------------------------------- club / league / match pages
+    const ctxNote = '<div class="empty">Bu bölümün verisi şu an okunamadı. Kulüp, lig ve maç kayıtları için gerekli okuma izni veritabanında henüz tanımlı olmayabilir; bu durumda sayfa boş bırakılır, veri uydurulmaz.</div>';
+    const crumbs = (label) => `<div class="crumbs"><a href="#/">← Ana sayfa</a>${label ? ' / ' + esc(label) : ''}</div>`;
+    const pageHead = (eyebrow, title, intro) => `<div class="page-head"><div class="eyebrow">${esc(eyebrow)}</div><h1 id="profile-title" tabindex="-1">${esc(title)}</h1>${intro ? `<p>${esc(intro)}</p>` : ''}</div>`;
+    const clubLink = (id, fallback) => { const c = clubsById.get(id); return c ? `<a class="linkcell" href="#/kulup/${esc(c.id)}">${esc(c.name)}</a>` : esc(fallback || 'Takım bilgisi yok'); };
+    const optionsHtml = (pairs, first) => `<option value="">${esc(first)}</option>` + pairs.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+    const uniqPairs = (pairs) => { const m = new Map(); for (const [k, l] of pairs) if (k && !m.has(k)) m.set(k, l); return [...m.entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'tr')); };
+    const MATCH_PAGE = 60;
+
+    function matchRow(m, extra = '') {
+      const comp = compsById.get(m.competition_id), season = seasonsById.get(m.season_id), score = scoreText(m);
+      const sub = [fmtDate(m.match_date) || 'Tarih belirtilmemiş', comp?.name, season?.name, m.age_category].filter(Boolean).join(' · ');
+      return `<a class="row" href="#/mac/${esc(m.id)}"><div><div class="t">${esc(matchTitle(m, clubsById))}</div><div class="s">${esc(sub)}${extra ? ' · ' + esc(extra) : ''}</div></div><div class="r">${score ? esc(score) : esc(MATCH_STATUS_LABELS[m.match_status] || '—')}</div></a>`;
+    }
+    function playerRowLink(p, extra = '') {
+      return `<a class="row" href="#/oyuncu/${esc(p.id)}"><div><div class="t">${esc(p.full_name)}</div><div class="s">${esc([positionLabel(p.main_position), p.nationality].filter(Boolean).join(' · '))}${extra ? ' · ' + esc(extra) : ''}</div></div><div class="r">${ratingText(reportsByPlayer.get(p.id)?.general_rating) !== null ? esc(reportsByPlayer.get(p.id).general_rating) + ' / 10' : 'Puan yok'}</div></a>`;
+    }
+    function notFoundCard(what, backHref, backLabel) {
+      return `${crumbs('')}<div class="card" role="alert"><h1 id="profile-title" tabindex="-1" style="font-size:22px;margin:0 0 8px">${esc(what)} bulunamadı</h1><p class="basis-note">Kayıt yayınlanmış bir oyuncuyla ilişkili olmayabilir, kaldırılmış olabilir veya adres hatalı olabilir.</p><a class="btn" href="${esc(backHref)}">${esc(backLabel)}</a></div>`;
+    }
+    function moreList(items, render, host) {
+      // Long lists are shown in pages; nothing is hidden silently.
+      let shown = Math.min(MATCH_PAGE, items.length);
+      const draw = () => { host.innerHTML = `<div class="list">${items.slice(0, shown).map(render).join('')}</div>` + (shown < items.length ? `<button class="btn small more" type="button" id="more-btn">Daha fazla göster (${items.length - shown} kayıt daha)</button>` : ''); const b = host.querySelector('#more-btn'); if (b) b.addEventListener('click', () => { shown = Math.min(shown + MATCH_PAGE, items.length); draw(); }); };
+      draw();
+    }
+
+    function renderClubs(root) {
+      root.innerHTML = `${crumbs('Kulüpler')}${pageHead('Clubs', 'Kulüpler', 'Yayınlanmış oyuncuların kulüpleri ve bu oyuncuların oynadığı maçlardaki takımlar.')}
+        <div class="filter-grid" style="margin-bottom:16px;padding:0"><div class="wide"><label for="c-q">Kulüp, ülke veya şehir ara</label><input class="field" id="c-q" type="search"></div><div><label for="c-country">Ülke</label><select class="field" id="c-country"></select></div></div>
+        <div class="status" id="c-count" role="status" aria-live="polite"></div><div class="player-grid" id="c-grid"></div>`;
+      if (!clubsOk) { $('c-grid').innerHTML = ctxNote; $('c-count').textContent = 'Veri okunamadı'; return 'Kulüpler'; }
+      const all = [...clubsById.values()];
+      $('c-country').innerHTML = optionsHtml(uniqPairs(all.map((c) => [lc(c.country), String(c.country ?? '').trim()])), 'Tüm ülkeler');
+      const draw = () => {
+        const q = lc($('c-q').value), ct = $('c-country').value;
+        const list = all.filter((c) => (!q || lc(`${c.name} ${c.country || ''} ${c.city || ''}`).includes(q)) && (!ct || lc(c.country) === ct)).sort((a, b) => String(a.name).localeCompare(String(b.name), 'tr'));
+        $('c-count').textContent = `${list.length} / ${all.length} kulüp`;
+        if (!all.length) { $('c-grid').innerHTML = '<div class="empty">Henüz herkese açık kulüp kaydı yok. Yayınlanmış bir oyuncunun kulübü tanımlandığında burada görünür.</div>'; return; }
+        if (!list.length) { $('c-grid').innerHTML = '<div class="empty">Ölçütlerle eşleşen kulüp yok.</div>'; return; }
+        $('c-grid').innerHTML = list.map((c) => {
+          const np = playerRows.filter((p) => p.clubs?.id === c.id).length;
+          const nm = matchRows.filter((m) => m.home_club_id === c.id || m.away_club_id === c.id).length;
+          return `<article class="entity-card"><span class="position-tag">${esc(c.country || 'Ülke belirtilmemiş')}</span><h3>${esc(c.name)}</h3><div class="player-sub">${esc(c.city || 'Şehir belirtilmemiş')}</div><div class="player-sub">${np} yayınlanmış oyuncu${matchesOk ? ` · ${nm} kayıtlı maç` : ''}</div><a class="btn small" href="#/kulup/${esc(c.id)}" style="margin-top:10px;align-self:flex-start">Kulübü incele ↗</a></article>`;
+        }).join('');
+      };
+      $('c-q').addEventListener('input', draw); $('c-country').addEventListener('change', draw); draw();
+      return 'Kulüpler';
+    }
+
+    function renderClub(root, id) {
+      const c = clubsOk ? clubsById.get(id) : null;
+      if (!c) { root.innerHTML = clubsOk ? notFoundCard('Kulüp', '#/kulupler', 'Kulüp listesine dön') : `${crumbs('')}${ctxNote}`; return 'Kulüp bulunamadı'; }
+      const players = playerRows.filter((p) => p.clubs?.id === c.id);
+      const ms = sortMatches(matchRows.filter((m) => m.home_club_id === c.id || m.away_club_id === c.id));
+      const comps = [...new Set(ms.map((m) => m.competition_id).filter(Boolean))].map((x) => compsById.get(x)).filter(Boolean);
+      const fact = (l, v) => `<div class="fact"><span>${esc(l)}</span><strong>${v ? v : `<span class="basis-missing">${esc(MISSING_TEXT)}</span>`}</strong></div>`;
+      root.innerHTML = `<div class="crumbs"><a href="#/">← Ana sayfa</a> / <a href="#/kulupler">Kulüpler</a> / ${esc(c.name)}</div>${pageHead('Club', c.name, '')}
+        <div class="facts">${fact('Ülke', c.country ? esc(c.country) : '')}${fact('Şehir', c.city ? esc(c.city) : '')}${fact('Yayınlanmış oyuncu', String(players.length))}${fact('Kayıtlı maç', matchesOk ? String(ms.length) : '')}</div>
+        <div class="card"><h2>Oyuncular</h2>${players.length ? `<div class="list">${players.sort((a, b) => String(a.full_name).localeCompare(String(b.full_name), 'tr')).map((p) => playerRowLink(p)).join('')}</div>` : '<p class="basis-note" style="margin:0">Bu kulüpte şu an yayınlanmış oyuncu profili yok.</p>'}</div>
+        <div class="card"><h2>Ligler ve organizasyonlar</h2>${!matchesOk ? ctxNote : comps.length ? `<div class="list">${comps.map((x) => `<a class="row" href="#/lig/${esc(x.id)}"><div><div class="t">${esc(x.name)}</div><div class="s">${esc([x.country, x.competition_type].filter(Boolean).join(' · ') || MISSING_TEXT)}</div></div></a>`).join('')}</div>` : '<p class="basis-note" style="margin:0">Bu kulübün maç kayıtlarında lig bilgisi yok.</p>'}</div>
+        <div class="card"><h2>Maçlar</h2><div id="club-matches">${!matchesOk ? ctxNote : ms.length ? '' : '<p class="basis-note" style="margin:0">Bu kulüp için kayıtlı maç yok.</p>'}</div></div>`;
+      if (matchesOk && ms.length) moreList(ms, (m) => matchRow(m), $('club-matches'));
+      return c.name;
+    }
+
+    function renderLeagues(root) {
+      root.innerHTML = `${crumbs('Ligler')}${pageHead('Competitions', 'Lig ve organizasyonlar', 'Kayıtlı maçların oynandığı lig ve organizasyonlar.')}
+        <div class="filter-grid" style="margin-bottom:16px;padding:0"><div class="wide"><label for="l-q">Ad veya ülke ara</label><input class="field" id="l-q" type="search"></div><div><label for="l-country">Ülke</label><select class="field" id="l-country"></select></div></div>
+        <div class="status" id="l-count" role="status" aria-live="polite"></div><div class="player-grid" id="l-grid"></div>`;
+      if (!matchesOk) { $('l-grid').innerHTML = ctxNote; $('l-count').textContent = 'Veri okunamadı'; return 'Ligler'; }
+      const all = [...compsById.values()];
+      $('l-country').innerHTML = optionsHtml(uniqPairs(all.map((c) => [lc(c.country), String(c.country ?? '').trim()])), 'Tüm ülkeler');
+      const draw = () => {
+        const q = lc($('l-q').value), ct = $('l-country').value;
+        const list = all.filter((c) => (!q || lc(`${c.name} ${c.country || ''}`).includes(q)) && (!ct || lc(c.country) === ct)).sort((a, b) => String(a.name).localeCompare(String(b.name), 'tr'));
+        $('l-count').textContent = `${list.length} / ${all.length} lig veya organizasyon`;
+        if (!all.length) { $('l-grid').innerHTML = '<div class="empty">Henüz herkese açık lig kaydı yok. Maç kayıtlarına lig bağlandığında burada görünür.</div>'; return; }
+        if (!list.length) { $('l-grid').innerHTML = '<div class="empty">Ölçütlerle eşleşen kayıt yok.</div>'; return; }
+        $('l-grid').innerHTML = list.map((c) => { const n = matchRows.filter((m) => m.competition_id === c.id).length; return `<article class="entity-card"><span class="position-tag">${esc(c.competition_type || 'Tür belirtilmemiş')}</span><h3>${esc(c.name)}</h3><div class="player-sub">${esc(c.country || 'Ülke belirtilmemiş')}</div><div class="player-sub">${n} kayıtlı maç</div><a class="btn small" href="#/lig/${esc(c.id)}" style="margin-top:10px;align-self:flex-start">Ayrıntı ↗</a></article>`; }).join('');
+      };
+      $('l-q').addEventListener('input', draw); $('l-country').addEventListener('change', draw); draw();
+      return 'Ligler';
+    }
+
+    function renderLeague(root, id) {
+      const c = matchesOk ? compsById.get(id) : null;
+      if (!c) { root.innerHTML = matchesOk ? notFoundCard('Lig', '#/ligler', 'Lig listesine dön') : `${crumbs('')}${ctxNote}`; return 'Lig bulunamadı'; }
+      const ms = sortMatches(matchRows.filter((m) => m.competition_id === c.id));
+      const clubIds = [...new Set(ms.flatMap((m) => [m.home_club_id, m.away_club_id]).filter(Boolean))];
+      const seasons = [...new Set(ms.map((m) => m.season_id).filter(Boolean))].map((x) => seasonsById.get(x)).filter(Boolean);
+      const fact = (l, v) => `<div class="fact"><span>${esc(l)}</span><strong>${v ? v : `<span class="basis-missing">${esc(MISSING_TEXT)}</span>`}</strong></div>`;
+      root.innerHTML = `<div class="crumbs"><a href="#/">← Ana sayfa</a> / <a href="#/ligler">Ligler</a> / ${esc(c.name)}</div>${pageHead('Competition', c.name, '')}
+        <div class="facts">${fact('Ülke', c.country ? esc(c.country) : '')}${fact('Tür', c.competition_type ? esc(c.competition_type) : '')}${fact('Kayıtlı maç', String(ms.length))}${fact('Sezon', seasons.length ? esc(seasons.map((x) => x.name).join(', ')) : '')}</div>
+        <div class="card"><h2>Takımlar</h2>${clubIds.length ? `<div class="list">${clubIds.map((x) => clubsById.get(x)).filter(Boolean).sort((a, b) => String(a.name).localeCompare(String(b.name), 'tr')).map((x) => `<a class="row" href="#/kulup/${esc(x.id)}"><div><div class="t">${esc(x.name)}</div><div class="s">${esc(x.country || MISSING_TEXT)}</div></div></a>`).join('')}</div>` : '<p class="basis-note" style="margin:0">Bu lig için kayıtlı takım bilgisi yok.</p>'}</div>
+        <div class="card"><h2>Maçlar</h2><div id="league-matches">${ms.length ? '' : '<p class="basis-note" style="margin:0">Bu lig için kayıtlı maç yok.</p>'}</div></div>`;
+      if (ms.length) moreList(ms, (m) => matchRow(m), $('league-matches'));
+      return c.name;
+    }
+
+    function renderMatches(root) {
+      root.innerHTML = `${crumbs('Maçlar')}${pageHead('Matches', 'Maçlar', 'Yayınlanmış oyuncuların yer aldığı kayıtlı müsabakalar. Skor ve tarih yalnızca kaydedilmişse gösterilir.')}
+        <div class="filter-grid" style="margin-bottom:16px;padding:0"><div class="wide"><label for="m-q">Takım veya lig ara</label><input class="field" id="m-q" type="search"></div>
+        <div><label for="m-comp">Lig / organizasyon</label><select class="field" id="m-comp"></select></div><div><label for="m-age">Yaş kategorisi</label><select class="field" id="m-age"></select></div>
+        <div><label for="m-club">Takım</label><select class="field" id="m-club"></select></div><div><label for="m-status">Durum</label><select class="field" id="m-status"></select></div>
+        <div><label for="m-sort">Sıralama</label><select class="field" id="m-sort"><option value="desc">Yeniden eskiye</option><option value="asc">Eskiden yeniye</option></select></div></div>
+        <div class="status" id="m-count" role="status" aria-live="polite"></div><div id="m-list"></div>`;
+      if (!matchesOk) { $('m-list').innerHTML = ctxNote; $('m-count').textContent = 'Veri okunamadı'; return 'Maçlar'; }
+      $('m-comp').innerHTML = optionsHtml(uniqPairs(matchRows.map((m) => [m.competition_id, compsById.get(m.competition_id)?.name])), 'Tümü');
+      $('m-age').innerHTML = optionsHtml(uniqPairs(matchRows.map((m) => [lc(m.age_category), String(m.age_category ?? '').trim()])), 'Tümü');
+      $('m-club').innerHTML = optionsHtml(uniqPairs(matchRows.flatMap((m) => [m.home_club_id, m.away_club_id]).map((x) => [x, clubsById.get(x)?.name])), 'Tümü');
+      $('m-status').innerHTML = optionsHtml(uniqPairs(matchRows.map((m) => [m.match_status, MATCH_STATUS_LABELS[m.match_status] || m.match_status])), 'Tümü');
+      const draw = () => {
+        const q = lc($('m-q').value), comp = $('m-comp').value, age = $('m-age').value, club = $('m-club').value, st = $('m-status').value;
+        const list = sortMatches(matchRows.filter((m) => (!q || lc(`${matchTitle(m, clubsById)} ${compsById.get(m.competition_id)?.name || ''}`).includes(q)) && (!comp || m.competition_id === comp) && (!age || lc(m.age_category) === age) && (!club || m.home_club_id === club || m.away_club_id === club) && (!st || m.match_status === st)), $('m-sort').value);
+        $('m-count').textContent = `${list.length} / ${matchRows.length} maç`;
+        if (!matchRows.length) { $('m-list').innerHTML = '<div class="empty">Henüz herkese açık maç kaydı yok. Yayınlanmış bir oyuncuya maç bağlandığında burada görünür.</div>'; return; }
+        if (!list.length) { $('m-list').innerHTML = '<div class="empty">Ölçütlerle eşleşen maç yok.</div>'; return; }
+        moreList(list, (m) => matchRow(m), $('m-list'));
+      };
+      for (const id of ['m-q']) $(id).addEventListener('input', draw);
+      for (const id of ['m-comp', 'm-age', 'm-club', 'm-status', 'm-sort']) $(id).addEventListener('change', draw);
+      draw();
+      return 'Maçlar';
+    }
+
+    function renderMatch(root, id) {
+      const m = matchesOk ? matchesById.get(id) : null;
+      if (!m) { root.innerHTML = matchesOk ? notFoundCard('Maç', '#/maclar', 'Maç listesine dön') : `${crumbs('')}${ctxNote}`; return 'Maç bulunamadı'; }
+      const comp = compsById.get(m.competition_id), season = seasonsById.get(m.season_id), score = scoreText(m);
+      const pms = pmByMatch.get(m.id) || [];
+      const title = matchTitle(m, clubsById);
+      const fact = (l, v) => `<div class="fact"><span>${esc(l)}</span><strong>${v ? v : `<span class="basis-missing">${esc(MISSING_TEXT)}</span>`}</strong></div>`;
+      root.innerHTML = `<div class="crumbs"><a href="#/">← Ana sayfa</a> / <a href="#/maclar">Maçlar</a> / ${esc(title)}</div>${pageHead('Match', title, '')}
+        <div class="card"><div class="scoreline"><span class="team">${clubLink(m.home_club_id)}</span><span class="big">${score ? esc(score) : '—'}</span><span class="team">${clubLink(m.away_club_id)}</span></div>${score ? '' : `<p class="basis-note" style="text-align:center;margin:0">${m.match_status === 'completed' ? 'Bu maç için skor kaydı yok.' : esc(MATCH_STATUS_LABELS[m.match_status] || 'Skor yok')}</p>`}</div>
+        <div class="facts">${fact('Tarih', fmtDate(m.match_date) ? esc(fmtDate(m.match_date)) : '')}${fact('Lig / organizasyon', comp ? `<a class="linkcell" href="#/lig/${esc(comp.id)}">${esc(comp.name)}</a>` : '')}${fact('Sezon', season ? esc(season.name) : '')}${fact('Yaş kategorisi', m.age_category ? esc(m.age_category) : '')}${fact('Durum', esc(MATCH_STATUS_LABELS[m.match_status] || m.match_status || ''))}</div>
+        <div class="card"><h2>Bu maçta yer alan yayınlanmış oyuncular</h2>${pms.length ? `<div class="list">${pms.map((pm) => { const p = playerRows.find((x) => x.id === pm.player_id); if (!p) return ''; const extra = [pm.position_played ? positionLabel(pm.position_played) : null, Number.isInteger(pm.minutes_played) ? pm.minutes_played + ' dk' : null].filter(Boolean).join(' · '); return playerRowLink(p, extra); }).join('')}</div>` : '<p class="basis-note" style="margin:0">Bu maça bağlı yayınlanmış oyuncu yok.</p>'}<p class="basis-note">Ayrıntılı maç istatistikleri (gol, pas, şut vb.) ve olay verileri herkese açık değildir; üçüncü taraf kaynak verileri lisans koşullarına tabidir.</p></div>`;
+      return title;
+    }
+
+    function matchHistoryCard(p) {
+      if (!matchesOk) return `<div class="card"><h2>Maç geçmişi</h2>${ctxNote}</div>`;
+      const pms = (pmByPlayer.get(p.id) || []).filter((pm) => matchesById.has(pm.match_id));
+      if (!pms.length) return '<div class="card"><h2>Maç geçmişi</h2><p class="basis-note" style="margin:0">Bu oyuncu için kayıtlı maç yok. İstatistik üretilmez.</p></div>';
+      const withMin = pms.filter((pm) => Number.isInteger(pm.minutes_played));
+      const total = withMin.reduce((a, pm) => a + pm.minutes_played, 0);
+      return `<div class="card"><h2>Maç geçmişi</h2><div class="facts" style="margin-top:0"><div class="fact"><span>Kayıtlı maç</span><strong>${pms.length}</strong></div><div class="fact"><span>Kayıtlı dakika</span><strong>${withMin.length ? total + ' dk' : `<span class="basis-missing">${esc(MISSING_TEXT)}</span>`}</strong></div><div class="fact"><span>Dakika kaydı olan maç</span><strong>${withMin.length} / ${pms.length}</strong></div></div><div id="player-matches"></div><p class="basis-note">Bu bölüm yalnızca Vel kayıtlarındaki maç bağlantılarından gelir; eksik dakika sıfır sayılmaz.</p></div>`;
+    }
+    function fillPlayerMatches(p) {
+      const host = $('player-matches'); if (!host) return;
+      const pms = (pmByPlayer.get(p.id) || []).filter((pm) => matchesById.has(pm.match_id));
+      const sorted = sortMatches(pms.map((pm) => ({ ...matchesById.get(pm.match_id), _pm: pm })));
+      moreList(sorted, (m) => matchRow(m, [m._pm.position_played ? positionLabel(m._pm.position_played) : null, Number.isInteger(m._pm.minutes_played) ? m._pm.minutes_played + ' dk' : null].filter(Boolean).join(' · ')), host);
+    }
+
+    function renderHomeExtras() {
+      $('tile-players').textContent = String(playerRows.length);
+      $('tile-clubs').textContent = clubsOk ? String(clubsById.size) : '—';
+      $('tile-leagues').textContent = matchesOk ? String(compsById.size) : '—';
+      $('tile-matches').textContent = matchesOk ? String(matchRows.length) : '—';
+      const reps = [...allReportsByPlayer.values()].map((r) => r[0]).filter(Boolean).sort((a, b) => String(b.report_date || '').localeCompare(String(a.report_date || ''))).slice(0, 3);
+      $('latest-reports').innerHTML = reps.length ? `<h3 style="margin:0 0 10px;font-size:14px;color:var(--accent2)">Son yayınlanan raporlar</h3><div class="list">${reps.map((r) => { const pl = playerRows.find((x) => x.id === r.player_id); return pl ? `<a class="row" href="#/oyuncu/${esc(pl.id)}"><div><div class="t">${esc(pl.full_name)}</div><div class="s">${esc([positionLabel(pl.main_position), r.report_date, r.evidence_grade ? 'Kanıt ' + r.evidence_grade : null].filter(Boolean).join(' · '))}</div></div><div class="r">${ratingText(r.general_rating) !== null ? esc(r.general_rating) + ' / 10' : 'Puan yok'}</div></a>` : ''; }).join('')}</div>` : '';
+    }
+
     let lastView = null;
+    const SECTION_IDS = ['top', 'explore', 'players', 'platform', 'method', 'about'];
+    const HOME_SECTIONS = { home: SECTION_IDS, players: ['players'], method: ['method'] };
+    const NAV_OF = { home: 'home', players: 'players', player: 'players', clubs: 'clubs', club: 'clubs', leagues: 'leagues', league: 'leagues', matches: 'matches', match: 'matches', method: 'method' };
+    const PAGE_TITLES = { home: 'Vel Scouting | Independent Player Analysis', players: 'Oyuncular', method: 'Metodoloji' };
     function route() {
       const r = parseRoute(location.hash);
-      const home = $('view-home'), pv = $('view-player');
-      if (r.view === 'home') {
+      const home = $('view-home'), pv = $('view-player'), root = $('player-view');
+      document.querySelectorAll('[data-nav]').forEach((a) => { if (a.dataset.nav === NAV_OF[r.view]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      if (HOME_SECTIONS[r.view]) {
         home.classList.remove('hidden'); pv.classList.add('hidden');
-        document.title = 'Vel Scouting | Independent Player Analysis';
-        if (lastView && lastView !== 'home') window.scrollTo(0, 0);
+        for (const id of SECTION_IDS) $(id).classList.toggle('hidden', !HOME_SECTIONS[r.view].includes(id));
+        document.title = r.view === 'home' ? PAGE_TITLES.home : PAGE_TITLES[r.view] + ' | Vel Scouting';
+        if (lastView && lastView !== r.view) window.scrollTo(0, 0);
       } else {
         home.classList.add('hidden'); pv.classList.remove('hidden');
         let title;
-        if (r.view === 'notfound') { $('player-view').innerHTML = '<div class="crumbs"><a href="#/">← Oyuncu keşfi</a></div><div class="card" role="alert"><h1 style="font-size:22px;margin:0 0 8px">Geçersiz adres</h1><a class="btn" href="#/">Oyuncu listesine dön</a></div>'; title = 'Geçersiz adres'; }
-        else if (!loaded) { $('player-view').innerHTML = '<div class="skeleton" aria-busy="true"></div>'; title = 'Yükleniyor'; }
-        else title = renderPlayerView(r.id);
+        const back = '<div class="crumbs"><a href="#/">← Ana sayfa</a></div>';
+        if (r.view === 'notfound') { root.innerHTML = back + '<div class="card" role="alert"><h1 style="font-size:22px;margin:0 0 8px">Geçersiz adres</h1><a class="btn" href="#/">Ana sayfaya dön</a></div>'; title = 'Geçersiz adres'; }
+        else if (!loaded) { root.innerHTML = '<div class="skeleton" aria-busy="true"></div>'; title = 'Yükleniyor'; }
+        else if (r.view === 'player') title = renderPlayerView(r.id);
+        else if (r.view === 'clubs') title = renderClubs(root);
+        else if (r.view === 'club') title = renderClub(root, r.id);
+        else if (r.view === 'leagues') title = renderLeagues(root);
+        else if (r.view === 'league') title = renderLeague(root, r.id);
+        else if (r.view === 'matches') title = renderMatches(root);
+        else title = renderMatch(root, r.id);
         document.title = title + ' | Vel Scouting';
         window.scrollTo(0, 0);
         const h = $('profile-title'); if (h) h.focus();
@@ -474,7 +702,7 @@
         // The public page always acts as the anonymous role: it never stores or reuses a staff session.
         const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
         const [playersResult, reportsResult] = await Promise.all([
-          supabase.from('players').select('id, full_name, nationality, main_position, secondary_position, preferred_foot, height_cm, updated_at, clubs(name, country, city)').eq('profile_status','published').order('full_name'),
+          supabase.from('players').select('id, full_name, nationality, main_position, secondary_position, preferred_foot, height_cm, updated_at, clubs(id, name, country, city)').eq('profile_status','published').order('full_name'),
           supabase.from('scout_reports').select('id, player_id, report_date, methodology_version, evidence_grade, general_rating, main_role, alternative_roles, strengths, development_areas, final_verdict').eq('report_status','published').order('report_date', {ascending:false})
         ]);
         if (playersResult.error) throw playersResult.error;
@@ -486,7 +714,40 @@
           if (basisResult.error) throw basisResult.error;
           for (const row of (basisResult.data || [])) basisByReport.set(row.report_id, row);
         } catch (basisError) { console.warn('Report basis unavailable:', basisError); }
+        // Club / competition / match context. Each part fails soft: the rest of the site keeps working and the affected pages say so.
+        const ok = (r) => r.status === 'fulfilled' && !r.value.error;
+        const ctxR = await Promise.allSettled([
+          supabase.from('clubs').select('id, name, country, city').order('name'),
+          supabase.from('competitions').select('id, name, country, competition_type').order('name'),
+          supabase.from('seasons').select('id, name, start_date, end_date'),
+          supabase.from('matches').select('id, home_club_id, away_club_id, competition_id, season_id, match_date, home_score, away_score, age_category, match_status').order('match_date', { ascending: false }).limit(1000),
+          supabase.from('player_matches').select('id, player_id, match_id, club_id, position_played, minutes_played').limit(5000)
+        ]);
+        clubsOk = ok(ctxR[0]); matchesOk = ok(ctxR[1]) && ok(ctxR[2]) && ok(ctxR[3]) && ok(ctxR[4]);
+        for (const r of ctxR) if (!ok(r)) console.warn('Context read unavailable:', r.status === 'fulfilled' ? r.value.error : r.reason);
+        const rowsOf = (r) => (ok(r) ? r.value.data || [] : []);
+        clubsById = new Map(rowsOf(ctxR[0]).map((x) => [x.id, x]));
+        compsById = new Map(rowsOf(ctxR[1]).map((x) => [x.id, x]));
+        seasonsById = new Map(rowsOf(ctxR[2]).map((x) => [x.id, x]));
+        matchRows = matchesOk ? rowsOf(ctxR[3]) : [];
+        matchesById = new Map(matchRows.map((x) => [x.id, x]));
+        pmByPlayer = new Map(); pmByMatch = new Map();
+        for (const pm of (matchesOk ? rowsOf(ctxR[4]) : [])) {
+          if (!pmByPlayer.has(pm.player_id)) pmByPlayer.set(pm.player_id, []);
+          pmByPlayer.get(pm.player_id).push(pm);
+          if (!pmByMatch.has(pm.match_id)) pmByMatch.set(pm.match_id, []);
+          pmByMatch.get(pm.match_id).push(pm);
+        }
         playerRows = playersResult.data || [];
+        for (const p of playerRows) {
+          const ages = new Set(), comps = new Map(); let n = 0;
+          for (const pm of (pmByPlayer.get(p.id) || [])) {
+            const m = matchesById.get(pm.match_id); if (!m) continue; n += 1;
+            if (m.age_category) ages.add(lc(m.age_category));
+            const c = compsById.get(m.competition_id); if (c) comps.set(c.id, c);
+          }
+          p.ageKeys = [...ages]; p.comps = [...comps.values()]; p.matchCount = n;
+        }
         reportsByPlayer = new Map(); allReportsByPlayer = new Map();
         for (const report of (reportsResult.data || [])) {
           if (!reportsByPlayer.has(report.player_id)) reportsByPlayer.set(report.player_id, report);
@@ -496,6 +757,7 @@
         const opts = buildFilterOptions(playerRows);
         fillSelect($('f-country'), opts.countries, 'Tüm ülkeler'); fillSelect($('position'), opts.positions, 'Tüm mevkiler');
         fillSelect($('f-foot'), opts.feet, 'Fark etmez'); fillSelect($('f-club'), opts.clubs, 'Tüm kulüpler');
+        fillSelect($('f-age'), opts.ages, 'Tümü'); fillSelect($('f-comp'), opts.comps, 'Tümü');
         const methodSummary = methodologySummary(reportsResult.data || [], basisByReport);
         const hero = heroMethodology(methodSummary);
         $('hero-method-value').textContent = hero.value; $('hero-method-label').textContent = hero.label;
@@ -503,7 +765,7 @@
         $('stat-players').textContent = String(playerRows.length); $('stat-reports').textContent = String((reportsResult.data || []).length);
         loaded = true;
         setStatus(`Bağlantı başarılı · ${playerRows.length} yayınlanmış oyuncu profili`, 'ok');
-        renderPlayers(); route();
+        renderPlayers(); renderHomeExtras(); route();
       } catch (error) {
         console.error('Vel Scouting connection error:', error);
         const offline = navigator.onLine === false;
@@ -511,7 +773,7 @@
         grid.setAttribute('aria-busy', 'false');
         grid.innerHTML = '<div class="empty">Veriler yüklenemedi. <button class="btn small" type="button" id="retry">Tekrar dene</button></div>';
         $('retry').addEventListener('click', load);
-        if (parseRoute(location.hash).view === 'player') $('player-view').innerHTML = '<div class="crumbs"><a href="#/">← Oyuncu keşfi</a></div><div class="card" role="alert">Profil verisi yüklenemedi. <button class="btn small" type="button" id="retry2">Tekrar dene</button></div>';
+        if (!HOME_SECTIONS[parseRoute(location.hash).view]) $('player-view').innerHTML = '<div class="crumbs"><a href="#/">← Oyuncu keşfi</a></div><div class="card" role="alert">Profil verisi yüklenemedi. <button class="btn small" type="button" id="retry2">Tekrar dene</button></div>';
         const r2 = $('retry2'); if (r2) r2.addEventListener('click', load);
       }
     }

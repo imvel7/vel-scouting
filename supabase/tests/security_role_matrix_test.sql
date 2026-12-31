@@ -24,7 +24,7 @@ end $f$;
 do $$
 declare
   v_admin uuid := gen_random_uuid(); v_admin2 uuid := gen_random_uuid(); v_ed uuid := gen_random_uuid(); v_plain uuid := gen_random_uuid(); v_other uuid := gen_random_uuid();
-  v_pub uuid; v_draft uuid; v_club uuid; v_src uuid; v_conf uuid; v_rep_pub uuid;
+  v_pub uuid; v_draft uuid; v_club uuid; v_club2 uuid; v_comp uuid; v_comp2 uuid; v_m1 uuid; v_m2 uuid; v_m3 uuid; v_src uuid; v_conf uuid; v_rep_pub uuid;
   results text := ''; failed text := '';
   r text; fn text;
 begin
@@ -33,6 +33,14 @@ begin
   insert into public.clubs(name) values ('ZZ Club') returning id into v_club;
   insert into public.players(full_name,date_of_birth,profile_status,main_position,current_club_id) values ('ZZ published minor','2010-05-05','published','CB',v_club) returning id into v_pub;
   insert into public.players(full_name,date_of_birth,profile_status,main_position) values ('ZZ draft player','2009-01-01','draft','CB') returning id into v_draft;
+  -- public match context: one match of a published player, one of a draft player, one without any player
+  insert into public.clubs(name) values ('ZZ Opponent') returning id into v_club2;
+  insert into public.competitions(name) values ('ZZ Cup') returning id into v_comp;
+  insert into public.competitions(name) values ('ZZ Hidden Cup') returning id into v_comp2;
+  insert into public.matches(home_club_id,away_club_id,competition_id,match_status) values (v_club,v_club2,v_comp,'completed') returning id into v_m1;
+  insert into public.matches(competition_id,match_status) values (v_comp2,'completed') returning id into v_m2;
+  insert into public.matches(match_status) values ('completed') returning id into v_m3;
+  insert into public.player_matches(player_id,match_id) values (v_pub,v_m1),(v_draft,v_m2);
   perform set_config('vel.report_rpc','on',true);
   insert into public.scout_reports(player_id,report_date,methodology_version,report_status) values (v_pub,current_date,'0.8','published') returning id into v_rep_pub;
   insert into public.scout_reports(player_id,report_date,methodology_version,report_status) values (v_pub,current_date,'0.8','draft'),(v_pub,current_date,'0.8','review'),(v_pub,current_date,'0.8','archived'),(v_draft,current_date,'0.8','published');
@@ -43,13 +51,25 @@ begin
   perform pg_temp.become('anon', null);
   r := pg_temp.cnt($q$select 1 from public.players where full_name like 'ZZ%'$q$);
   if r = 'n:1' then results := results || 'anon_sees_only_published_player:ok '; else failed := failed || 'anon_players('||r||') ; '; end if;
+  r := pg_temp.cnt(format($q$select 1 from public.matches where id in (%L,%L,%L)$q$, v_m1, v_m2, v_m3));
+  if r = 'n:1' then results := results || 'anon_sees_only_match_of_published_player:ok '; else failed := failed || 'anon_matches('||r||') ; '; end if;
+  r := pg_temp.cnt($q$select 1 from public.competitions where name like 'ZZ%'$q$);
+  if r = 'n:1' then results := results || 'anon_sees_only_competition_of_public_match:ok '; else failed := failed || 'anon_competitions('||r||') ; '; end if;
+  r := pg_temp.cnt($q$select 1 from public.clubs where name like 'ZZ%'$q$);
+  if r = 'n:2' then results := results || 'anon_sees_clubs_of_public_match:ok '; else failed := failed || 'anon_clubs('||r||') ; '; end if;
+  r := pg_temp.cnt(format($q$select 1 from public.player_matches where match_id in (%L,%L)$q$, v_m1, v_m2));
+  if r = 'n:1' then results := results || 'anon_sees_only_published_player_matches:ok '; else failed := failed || 'anon_player_matches('||r||') ; '; end if;
+  r := pg_temp.try($q$select role_played from public.player_matches$q$);
+  if r = '42501' then results := results || 'anon_cannot_read_role_played:ok '; else failed := failed || 'anon_role_played('||r||') ; '; end if;
+  r := pg_temp.try($q$select match_duration from public.matches$q$);
+  if r = '42501' then results := results || 'anon_cannot_read_match_duration:ok '; else failed := failed || 'anon_match_duration('||r||') ; '; end if;
   r := pg_temp.try($q$select date_of_birth from public.players$q$);
   if r = '42501' then results := results || 'anon_cannot_read_dob:ok '; else failed := failed || 'anon_dob('||r||') ; '; end if;
   r := pg_temp.cnt($q$select 1 from public.scout_reports$q$);
   if r = 'n:1' then results := results || 'anon_sees_only_published_report_of_published_player:ok '; else failed := failed || 'anon_reports('||r||') ; '; end if;
   r := pg_temp.try($q$select report_snapshot from public.report_versions$q$);
   if r = '42501' then results := results || 'anon_no_report_snapshots:ok '; else failed := failed || 'anon_snapshots('||r||') ; '; end if;
-  foreach fn in array array['scouting_sessions','criterion_scores','observations','user_roles','data_conflicts','data_sources','videos','matches','player_matches','rubric_criteria','lineup_entries','ingestion_runs','player_identity_candidates'] loop
+  foreach fn in array array['scouting_sessions','criterion_scores','observations','user_roles','data_conflicts','data_sources','videos','rubric_criteria','lineup_entries','ingestion_runs','player_identity_candidates'] loop
     r := pg_temp.try('select 1 from public.'||fn||' limit 1');
     if r <> '42501' then failed := failed || 'anon_reads_'||fn||'('||r||') ; '; end if;
   end loop;
@@ -72,7 +92,7 @@ begin
     then results := results || 'anon_execute_allowlist:ok '; else failed := failed || 'anon_execute_allowlist ; '; end if;
   if (select string_agg(table_name,',' order by table_name) from information_schema.role_table_grants where grantee='anon' and table_schema='public') = 'clubs'
      and not has_column_privilege('anon','public.players','date_of_birth','select')
-     and (select count(*) from information_schema.column_privileges where grantee='anon' and table_schema='public' and table_name not in ('clubs','players','scout_reports')) = 0
+     and (select count(*) from information_schema.column_privileges where grantee='anon' and table_schema='public' and table_name not in ('clubs','players','scout_reports','player_matches','matches','competitions','seasons')) = 0
      and (select count(*) from information_schema.column_privileges where grantee='anon' and table_schema='public' and privilege_type <> 'SELECT') = 0
     then results := results || 'anon_grant_allowlist:ok '; else failed := failed || 'anon_grant_allowlist ; '; end if;
 
@@ -80,6 +100,8 @@ begin
   perform pg_temp.become('authenticated', v_plain);
   r := pg_temp.cnt($q$select 1 from public.players$q$);
   if r = 'n:0' then results := results || 'plain_user_cannot_read_player_rows_or_dob:ok '; else failed := failed || 'plain_players('||r||') ; '; end if;
+  r := pg_temp.cnt($q$select 1 from public.matches$q$) || pg_temp.cnt($q$select 1 from public.player_matches$q$) || pg_temp.cnt($q$select 1 from public.competitions$q$);
+  if r = 'n:0n:0n:0' then results := results || 'plain_user_sees_no_match_context:ok '; else failed := failed || 'plain_match_context('||r||') ; '; end if;
   r := pg_temp.cnt($q$select 1 from public.scout_reports$q$);
   if r = 'n:0' then results := results || 'plain_user_sees_no_reports:ok '; else failed := failed || 'plain_reports('||r||') ; '; end if;
   foreach fn in array array['scouting_sessions','criterion_scores','observations','report_versions','user_roles','data_conflicts','data_sources','ingestion_runs','lineup_entries','videos','matches','rubric_criteria','clubs'] loop

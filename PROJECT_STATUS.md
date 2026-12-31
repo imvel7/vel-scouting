@@ -7,7 +7,8 @@
 **Yapılmadı:** oyuncu birleştirme akışı, kaynak→kanonik profil aktarımı, zamanlanmış içe aktarma (gerekçe: `architecture/STAGE5_INTEGRATION_PLAN_v1.0.md` §7), gerçek Supabase projesi ve Supabase Auth ile uçtan uca deneme, ekran okuyucu/gerçek cihaz denemesi, sayısal role-fit puanı (metodolojide yok), güvenilirlik istatistiği (≥3 bağımsız değerlendirici gerekir).
 **Güvenlik düzeltmesi (migration 11):** rolsüz oturum açmış hesapların doğum tarihi okuyabilmesi kapatıldı; **canlıda uygulanmadı**. Bkz. `SECURITY.md`.
 **Veri kaynakları ve lisans:** yalnızca StatsBomb Open Data bağlı (elle); araştırma/analitik amaçlı açık veri, atıf gerekir, ticari lisans yok, herkese gösterim kapalı. AfriSkaut/OpenPlay bağlı değil. Ücretli/lisanslı kaynak erişimi yok. Ayrıntı: `architecture/FOOTBALL_DATA_ARCHITECTURE_v1.0.md`.
-**Birleştirme:** #96–#101 açık; sıra ve güvenli yöntem `architecture/STAGE5_INTEGRATION_PLAN_v1.0.md` §2.
+**Birleştirme:** #96–#101 31 Aralık 2026'da `main`'e birleştirildi. Birleştirme migration'ları canlı veritabanına uygulamaz; canlı durum doğrulanmadı.
+**Herkese açık site (1 Ocak 2027):** ana sayfa, oyuncu keşfi (mevki, ülke, kulüp, ayak, yaş kategorisi*, lig*, kanıt düzeyi, sıralama), oyuncu profili, kulüp/lig/maç sayfaları, metodoloji sayfası ve adres tabanlı gezinme `index.html` içinde. *Yaş kategorisi ve lig, oyuncunun kayıtlı maçlarından gelir; kesin yaş yayınlanmaz. Kulüp/lig/maç verisi için migration 12 gerekir. Sahte istemci + gerçek tarayıcıda denendi; gerçek Supabase ile denenmedi.
 
 
 Bu belge kısa bir özettir. Ayrıntı için: `README.md` (ürün ve metodoloji), `KURULUM.md` (kurulum, migration sırası), `ROADMAP.md` §0 (güncel durum) ve §45, `supabase/baseline/README.md` (veritabanı baseline'ı).
@@ -15,7 +16,7 @@ Bu belge kısa bir özettir. Ayrıntı için: `README.md` (ürün ve metodoloji)
 
 ## Üç durumu ayır: kodda, yerel testte, CI'da, canlıda
 Aşağıdaki ifadeler dört ayrı şeyi anlatır ve karıştırılmamalıdır:
-- **Kodda**: depodaki dosyalarda var. Yerel bir dalda commit'lendi, henüz GitHub'a gönderilmedi (`main`'in ucu hâlâ `5d93a74`, oyuncu silme).
+- **Kodda**: depodaki dosyalarda var. Yerel bir dalda commit'lendi, henüz GitHub'a gönderilmedi (bu bölüm eskidir; güncel durum yukarıdadır).
 - **Yerel test**: bu geliştirme ortamında çalıştırıldı (PostgreSQL **16**).
 - **CI**: GitHub Actions'ta (PostgreSQL **17**) çalıştı mı? Geliştirmeler henüz GitHub'a gönderilmediği (push edilmediği) için **hayır, henüz çalışmadı**.
 - **Canlı Supabase**: **veritabanı içeriği ve migration durumu doğrulanmadı.** Hesap meta verisi (27 Aralık 2026, yalnızca proje listesi) ana projenin ve ayrı bir `vel-scouting-restore-test` projesinin `ACTIVE_HEALTHY` olduğunu gösteriyor (plan, boyut, duraklatma tarihi dönmedi). Daha önce, 15 Aralık 2026'da INACTIVE görünüyordu; bu tarihten sonra canlıya bağlanılmadı, hiçbir migration canlıya uygulanmadı veya uygulandığı doğrulanmadı.
