@@ -1,4 +1,14 @@
-# Vel Scout – Proje durumu ve devir notu (güncelleme: 26 Aralık 2026)
+# Vel Scout – Proje durumu ve devir notu (güncelleme: 31 Aralık 2026, Aşama 5)
+
+## Aşama 5 özeti — neyin hangi durumda olduğu
+**Tamamlanmış ve CI'da test edilmiş (PostgreSQL 17):** 11 migration'ın temiz uygulanması ve baseline eşitliği (yerelde PG16'da kanıtlandı, CI baseline'ı PG17'de kurar); 16 geri alınan SQL testi (rol bazlı güvenlik matrisi, rapor tutarlılığı dahil); Node 85 test; Python 15 test; gizlilik testleri; gerçek PostgREST + gerçek supabase-js ile tarayıcı entegrasyonu (sentetik veri).
+**Yerelde denendi, CI'da değil:** bozma (mutation) denemeleri, klavye/odak denemesi, mobil taşma ekran görüntüleri.
+**Mimari olarak hazır, çalıştırılmadı:** yedekleme/geri yükleme prosedürü (`DEPLOYMENT.md`), alan adı/HTTPS, ilk kurulum adımları.
+**Yapılmadı:** oyuncu birleştirme akışı, kaynak→kanonik profil aktarımı, zamanlanmış içe aktarma (gerekçe: `architecture/STAGE5_INTEGRATION_PLAN_v1.0.md` §7), gerçek Supabase projesi ve Supabase Auth ile uçtan uca deneme, ekran okuyucu/gerçek cihaz denemesi, sayısal role-fit puanı (metodolojide yok), güvenilirlik istatistiği (≥3 bağımsız değerlendirici gerekir).
+**Güvenlik düzeltmesi (migration 11):** rolsüz oturum açmış hesapların doğum tarihi okuyabilmesi kapatıldı; **canlıda uygulanmadı**. Bkz. `SECURITY.md`.
+**Veri kaynakları ve lisans:** yalnızca StatsBomb Open Data bağlı (elle); araştırma/analitik amaçlı açık veri, atıf gerekir, ticari lisans yok, herkese gösterim kapalı. AfriSkaut/OpenPlay bağlı değil. Ücretli/lisanslı kaynak erişimi yok. Ayrıntı: `architecture/FOOTBALL_DATA_ARCHITECTURE_v1.0.md`.
+**Birleştirme:** #96–#101 açık; sıra ve güvenli yöntem `architecture/STAGE5_INTEGRATION_PLAN_v1.0.md` §2.
+
 
 Bu belge kısa bir özettir. Ayrıntı için: `README.md` (ürün ve metodoloji), `KURULUM.md` (kurulum, migration sırası), `ROADMAP.md` §0 (güncel durum) ve §45, `supabase/baseline/README.md` (veritabanı baseline'ı).
 Önceki sürüm 2 Aralık 2026 tarihliydi; o günden sonraki altı geliştirme ve regresyon sonrası bir düzeltme aşağıda.
@@ -28,7 +38,7 @@ Migration'lar bu sırayla uygulanmalıdır (altıncısı regresyon sonrası ekle
 8–9. `20261228090000_football_data_foundation.sql` ve `20261228100000_football_match_data_and_ingestion.sql` – (28 Aralık, Aşama 2; dal `stage2/football-data-infra`) futbol veri altyapısı: kaynak/lisans kaydı, içe aktarma, kimlik eşleştirme, çelişki kayıtları, kadro/olay/istatistik tabloları. Ayrıntı: `architecture/FOOTBALL_DATA_ARCHITECTURE_v1.0.md`. Yerelde test edildi; canlıya uygulanmadı.
 10. `20261229090000_scoring_engine_integrity.sql` – (29 Aralık, Aşama 3; dal `stage3/scoring-reporting-engine`) puanlama ve rapor motoru bütünlüğü. Ayrıntı: `architecture/STAGE3_SCORING_REPORTING_v1.0.md`. Yerelde test edildi; canlıya uygulanmadı.
 
-Aşama 4 (dal `stage4/platform-ui`, migration yok): genel site yeniden tasarımı, yönetim paneli ek ekranları. Ayrıntı: `architecture/STAGE4_PLATFORM_UI_v1.0.md`. Node testleri 84; gerçek Supabase ile tarayıcı denemesi yapılmadı.
+Aşama 4 (dal `stage4/platform-ui`, migration yok): genel site yeniden tasarımı, yönetim paneli ek ekranları. Ayrıntı: `architecture/STAGE4_PLATFORM_UI_v1.0.md`. Node testleri 85; gerçek Supabase ile tarayıcı denemesi yapılmadı.
 
 Belge çalışması: `README.md`, `KURULUM.md`, `ROADMAP.md` (§0, §45) güncellendi; bu belge ve `supabase/baseline/README.md` de şimdi güncellendi.
 

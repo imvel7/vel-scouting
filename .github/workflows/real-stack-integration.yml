@@ -1,0 +1,73 @@
+name: Real-stack integration (PostgreSQL 17 + PostgREST + real supabase-js)
+
+# What this runs: the baseline schema on PostgreSQL 17, a real PostgREST server in front of it (so RLS and column privileges are enforced
+# by the real API layer), the real supabase-js loaded from esm.sh in headless Chromium, and synthetic seed data.
+# What it is NOT: it does not touch any Supabase project, and it does not exercise Supabase Auth (GoTrue); sessions are minted test JWTs.
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'admin.html'
+      - 'supabase/**'
+      - 'tests/integration/**'
+      - '.github/workflows/real-stack-integration.yml'
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  real-stack:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build schema and synthetic seed
+        run: |
+          set -e
+          for f in supabase/baseline/[0-9][0-9]_*.sql supabase/tests/ci_fixture.sql supabase/tests/integration_seed.sql; do psql -q -v ON_ERROR_STOP=1 -f "$f"; done
+          psql -q -v ON_ERROR_STOP=1 -c "create role authenticator login noinherit password 'postgres'; grant anon, authenticated to authenticator;"
+      - name: Start PostgREST (pinned release)
+        run: |
+          set -e
+          curl -fsSL -o pgrst.tar.xz https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz
+          tar -xJf pgrst.tar.xz
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - name: Run PostgREST in background
+        run: |
+          export PGRST_DB_URI="postgres://authenticator:postgres@localhost:5432/postgres" PGRST_DB_SCHEMAS=public PGRST_DB_ANON_ROLE=anon PGRST_JWT_SECRET="$JWT_SECRET" PGRST_SERVER_PORT=3000
+          nohup ./postgrest > postgrest.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
+          curl -fs http://127.0.0.1:3000/ >/dev/null || { cat postgrest.log; exit 1; }
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Real-stack tests
+        env:
+          POSTGREST_URL: http://127.0.0.1:3000
+        run: node tests/integration/real_stack.mjs
+      - name: PostgREST log (on failure)
+        if: failure()
+        run: tail -n 80 postgrest.log

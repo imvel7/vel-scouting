@@ -82,10 +82,12 @@ Gösterilmez (personel erişiminde kalır): doğum tarihi, özel notlar, gözlem
 
 ## Testler
 
-- **Veritabanı:** `scripts/replay_baseline.sh` boş bir PostgreSQL'e `supabase/baseline/` dosyalarını kurar ve `supabase/tests/` altındaki geri alınan testlerden 11'ini çalıştırır. Bu belgenin yazıldığı sırada **yerel PostgreSQL 16'da** 11/11 geçti. CI (`.github/workflows/db-baseline-tests.yml`) PostgreSQL 17 kullanır; son geliştirmeler henüz GitHub'a gönderilmediği (push edilmediği) için CI'da **çalışmadı**. `scouting_session_immutability_test.sql` canlı projede çalıştırılmak üzere yazılmıştır, replay betiğinde yoktur.
+- **Veritabanı:** `scripts/replay_baseline.sh` boş bir PostgreSQL'e `supabase/baseline/` dosyalarını kurar ve `supabase/tests/` altındaki 16 geri alınan testi çalıştırır (CI: `db-baseline-tests.yml`, PostgreSQL 17). `scouting_session_immutability_test.sql` canlı projede çalıştırılmak üzere yazılmıştır, replay betiğinde yoktur.
+- **Gerçek yığın entegrasyonu:** `.github/workflows/real-stack-integration.yml` + `tests/integration/real_stack.mjs` — PostgreSQL 17 + gerçek PostgREST (gerçek RLS/yetkiler) + gerçek `supabase-js` (esm.sh) + headless Chromium, sentetik veriyle. Supabase Auth (GoTrue) bu yığında yoktur (oturumlar test JWT'leridir) ve hiçbir Supabase projesine bağlanılmaz.
 - Aşama 1 mimari/güvenlik denetimi: `architecture/STAGE1_AUDIT_v1.0.md`.
-- **Panel ve sayfa mantığı:** `node --test tests/*.test.mjs` (CI'da Node 22). Yerelde 71/71 geçti; tarayıcı olmadan, sahte Supabase istemcisiyle çalışır. Bu testler gerçek veritabanına karşı değildir.
-- Gerçek personel hesabıyla tarayıcı testi 26 Kasım'da kısmen yapıldı (`ROADMAP.md` §41); altı geliştirme ve bir düzeltme gerçek hesapla denenmedi.
+- **Panel ve sayfa mantığı:** `node --test tests/*.test.mjs` (CI'da Node 22; 85 test). Tarayıcısız, sahte istemci/birim testleridir; gerçek veritabanına karşı değildir.
+- **Python (ingestion):** `python -m unittest discover -s ingestion/tests -t .` (15 test, sentetik fixture).
+- Gerçek Supabase projesi ve gerçek Supabase Auth ile uçtan uca deneme **yapılmadı** (canlı projeye dokunulmadı). Ayrıntı: `PROJECT_STATUS.md`, `SECURITY.md`, `DEPLOYMENT.md`.
 
 ## Depo yapısı
 
