@@ -8,3 +8,6 @@
 .env.*
 !.env.example
 *.hf_token
+
+# API-Football probe working files (counts only, but never commit run output)
+/api_football_probe/
