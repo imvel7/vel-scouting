@@ -139,7 +139,7 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(c["lineup_startxi"], {"status": "unavailable", "reason": "no finished fixture to sample"})
 
     def test_selection_is_deterministic_and_first_group_wins(self):
-        targets = json.loads(probe.TARGETS_PATH.read_text())
+        targets = probe.TARGETS
         leagues = {}
         for it in (league(1, "UEFA Youth League", "World"), league(2, "UEFA European Under-19 Championship", "World"), league(10, "U19 Elit Lig", "Turkey")):
             r = probe.league_record(it)

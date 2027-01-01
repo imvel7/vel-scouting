@@ -27,10 +27,11 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from .api_football_targets import TARGETS
+
 BASE_URL = "https://v3.football.api-sports.io"
 KEY_ENV = "API_FOOTBALL_KEY"
 FINISHED = {"FT", "AET", "PEN"}
-TARGETS_PATH = Path(__file__).with_name("api_football_targets.json")
 STATUS_ICON = {"available": "✅", "partial": "🟡", "unavailable": "❌", "not_measured": "⬜"}
 TERMS_FLAG = ("API-Football's terms do not grant commercial publication rights for the data (the operator says it licenses neither the use nor the "
               "publication of competition data; the user must obtain any needed permission). Nothing from this probe may be published on Vel Scout "
@@ -486,7 +487,7 @@ def main(argv: list[str] | None = None, *, transport: Callable[..., Any] = defau
     ap.add_argument("--phase", choices=["discover", "probe", "all"], default="all")
     ap.add_argument("--min-interval", type=float, default=6.5)
     a = ap.parse_args(argv)
-    targets = json.loads(TARGETS_PATH.read_text(encoding="utf-8"))
+    targets = TARGETS
     sp, rp = Path(a.state), Path(a.report)
     state = load_state(sp)
     save = lambda: save_state(sp, state)
