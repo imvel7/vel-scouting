@@ -1,0 +1,67 @@
+name: pitchapi-youth-probe
+
+# MANUAL ONLY. Measures PitchAPI youth coverage (numbers, booleans, statuses and schema key NAMES; no player data) and shows the matrix in the run summary.
+# Needs the repository secret PITCHAPI_KEY. The key is read only from the environment, GitHub masks it in logs, and it is never written to a file.
+# Each run stops at its request budget (default 300, well under the free plan's 15,000/day and 600/minute) and the next run resumes from saved progress.
+# Nothing is written to Supabase. Independent of the API-Football probe and the StatsBomb adapter.
+on:
+  workflow_dispatch:
+    inputs:
+      max_requests:
+        description: 'Request budget for this run (free plan allows 15,000/day; default 300)'
+        default: '300'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pitchapi-youth-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore progress from previous runs
+        uses: actions/cache/restore@v4
+        with:
+          path: pitchapi_probe/state.json
+          key: pitchapi-probe-state-none
+          restore-keys: pitchapi-probe-state-
+      - name: Run probe
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+          MAX_REQUESTS: ${{ inputs.max_requests }}
+        run: |
+          if [ -z "$PITCHAPI_KEY" ]; then
+            echo "::error::Repository secret PITCHAPI_KEY is not set. Nothing was requested."
+            exit 1
+          fi
+          case "$MAX_REQUESTS" in ''|*[!0-9]*) echo "::error::max_requests must be a number"; exit 1;; esac
+          if [ "$MAX_REQUESTS" -gt 2000 ]; then echo "::error::max_requests above 2000 is refused (this is a small coverage probe)"; exit 1; fi
+          python -m ingestion.probes.pitchapi_youth_probe run --max-requests "$MAX_REQUESTS"
+      - name: Show matrix in run summary
+        if: always()
+        run: |
+          if [ -f pitchapi_probe/coverage_matrix.md ]; then cat pitchapi_probe/coverage_matrix.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Save progress
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: pitchapi_probe/state.json
+          key: pitchapi-probe-state-${{ github.run_id }}
+      - name: Upload report and state (numbers and statuses only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pitchapi-coverage
+          path: |
+            pitchapi_probe/coverage_matrix.md
+            pitchapi_probe/state.json
+          if-no-files-found: ignore
